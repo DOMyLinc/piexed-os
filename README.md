@@ -62,6 +62,11 @@ never formats a disk. See [docs/INSTALLER.md](docs/INSTALLER.md).
 Serve `preview/os/` on port 3000. The boot animation demo is
 `branding/boot/welcome.html`.
 
+## Download page
+
+The `dlthings/` folder is published as the GitHub Pages site. It provides
+direct download links to the GitHub Releases and the full documentation.
+
 ## Donate / Contribute
 
 - Fiat/card: https://piexed.eu.org/donate
