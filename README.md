@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/piexed-os/piexed-os/main/branding/logo/piexed-logo-main.svg" width="150" align="right">
+<img src="https://raw.githubusercontent.com/DOMyLinc/piexed-os/main/branding/logo/piexed-logo-main.svg" width="150" align="right">
 
 # Piẻxed OS
 
@@ -6,8 +6,9 @@
 
 <p align="center">
 
-[![Build](https://github.com/piexed-os/piexed-os/actions/workflows/build.yml/badge.svg)](https://github.com/piexed-os/piexed-os/actions)
-[![Version](https://img.shields.io/badge/Version-1.2.0-blue)](https://github.com/piexed-os/piexed-os/releases)
+[![Build](https://github.com/DOMyLinc/piexed-os/actions/workflows/build.yml/badge.svg)](https://github.com/DOMyLinc/piexed-os/actions/workflows/build.yml)
+[![Website](https://img.shields.io/badge/website-piexedos.is.a.dev-E63946)](https://piexedos.is.a.dev)
+[![Version](https://img.shields.io/badge/Version-1.2.0-blue)](https://github.com/DOMyLinc/piexed-os/releases)
 [![License](https://img.shields.io/badge/License-GPL--3.0-green)](LICENSE)
 
 </p>
@@ -73,7 +74,7 @@ piexed-music    # Music studio
 
 ## 📥 Download
 
-**[Get ISO from GitHub Releases](https://github.com/DOMyLinc/piexed-os/actions/runs/24688857653/artifacts/6541404322)**
+**[Get the latest Desktop ISO, Server ISO, and Android bundle](https://github.com/DOMyLinc/piexed-os/releases/latest)**
 
 ---
 
@@ -88,3 +89,7 @@ Bitcoin: `bc1qxy2kgdygjrsqtzq2n7yrfc0r8lgkzx6nv0kc3f3d`
 **Piẻxed OS - Professional. Secure. Private.**
 
 Built on Ubuntu LTS
+
+## Build and install
+
+See [INSTALL.md](INSTALL.md) for installing from a release or building the live ISO on an Ubuntu server. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the public website and custom-domain setup.

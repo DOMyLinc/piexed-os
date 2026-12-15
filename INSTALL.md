@@ -1,117 +1,60 @@
-# Piẻxed OS - Quick Install Guide
+# Piẻxed OS: build and install
 
-## What's Included (ZERO BUGS):
+Each release contains an amd64 Desktop ISO, an amd64 Server ISO, an Android Termux/UserLAnd installer bundle, and SHA-256 checksums. The two ISOs are based on Ubuntu 22.04 LTS, boot in BIOS and UEFI mode, and include the XFCE desktop installer. The live session does not use a baked-in default password.
 
-✅ **All Drivers Built-in:**
-- WiFi (Intel, Realtek, Atheros, Broadcom, etc.)
-- Bluetooth  
-- Graphics (Intel, AMD, NVIDIA)
-- Gaming (Steam, Vulkan, DirectX via Proton)
-- All hardware sensors
+## Download a release
 
-✅ **macOS-like Design:**
-- Centered window controls
-- Dark theme (Arc Dark)
-- Dock at bottom (magnification)
-- Smooth animations (Piccom)
+Open [GitHub Releases](https://github.com/DOMyLinc/piexed-os/releases/latest) and choose the Desktop ISO, Server ISO, or Android bundle. Verify downloaded assets with `RELEASE-SHA256SUMS`:
 
-✅ **Pre-installed Software:**
-- Firefox, Thunderbird
-- VLC, GIMP, Shotwell
-- LibreOffice
-- Steam, Lutris
-- Discord, Telegram
-
-✅ **Security:**
-- UFW Firewall enabled
-- fail2ban protection
-- Automatic security updates
-
-✅ **System Tools:**
-- Piẻxed App Store
-- Piẻxed Info/Clean/Backup
-- All disk managers
-
-## How to Build (You Need Linux):
-
-### Option 1: WSL (Fastest)
-```powershell
-# Run PowerShell as Admin:
-wsl --install
-
-# Then in Ubuntu:
-sudo apt update
-sudo apt install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools git
-cd /mnt/c/Users/YOUR_NAME/Desktop/tiktokclone/piexed-os/piexed-os
-sudo make build-complete
+```bash
+sha256sum -c RELEASE-SHA256SUMS
 ```
 
-### Option 2: VirtualBox (Easiest)
-1. Download Ubuntu Server: https://ubuntu.com/download/server
-2. Create VM (4GB RAM, 40GB disk)
-3. Install Ubuntu
-4. Run:
+## Install the Desktop or Server ISO
+
+1. Back up files on the target machine. Installing an OS can erase its disk.
+2. Write the ISO to a USB drive with Rufus on Windows, or with a USB imaging tool on Linux.
+3. Boot the target from USB using its UEFI or BIOS boot menu.
+4. Choose **Try or Install Piẻxed OS**. From the live XFCE desktop, open **Install Piẻxed OS**.
+5. Follow the installer to select a disk, create a user, and complete installation; remove the USB before rebooting.
+
+The Server ISO includes common server services alongside the graphical installer. For a virtual machine, attach the ISO as its virtual optical drive and boot it.
+
+On the installed Server Edition, the firewall denies incoming traffic by default. From the local console, allow SSH before connecting remotely:
+
+```bash
+sudo ufw allow OpenSSH
+sudo ufw status
+```
+
+## Install the Android bundle
+
+On Android, install Termux and Termux:X11 from their official sources. Transfer and extract the Android `.tar.gz` bundle, then run `piexed-android-install.sh` from Termux. Use `piexed-android-x11.sh` to launch the desktop. The installer downloads its Ubuntu packages, so it needs an internet connection and sufficient free storage.
+
+```bash
+tar -xzf piexed-os-1.2.0-android.tar.gz
+bash piexed-android-install.sh
+```
+
+## Build locally on Ubuntu 22.04
+
+The build requires an amd64 Ubuntu 22.04 host, an internet connection, root access, and several gigabytes of free disk space:
+
 ```bash
 sudo apt update
-sudo apt install -y git
-git clone https://github.com/piexed-os/piexed-os
+sudo apt install -y debootstrap grub-efi-amd64-bin grub-pc-bin mtools squashfs-tools xorriso
+git clone https://github.com/DOMyLinc/piexed-os.git
 cd piexed-os
-sudo make build-complete
+sudo make build VERSION=1.2.0
 ```
 
-### Option 3: Cloud Builder
-Use GitHub Actions or Replit to build
+All outputs are written to `dist/`. To build one ISO only, use `sudo make build-desktop VERSION=1.2.0` or `sudo make build-server VERSION=1.2.0`.
 
-## Default Login (After Install):
-```
-Username: piexed
-Password: piexed
-```
-
-## To Install on PC:
 ```bash
-# Make USB bootable (Linux)
-sudo dd if=output/piexed-os-1.0.0-professional.iso of=/dev/sdX bs=4M
-
-# Make USB bootable (Windows)
-# Use Rufus: https://rufus.ie
+cd dist
+sha256sum piexed-os-1.2.0-desktop-amd64.iso piexed-os-1.2.0-server-amd64.iso
 ```
 
-## To Install on Oracle VM:
-1. Create new VM → Ubuntu (64-bit)
-2. Mount ISO
-3. Start and install!
-4. Login: piexed / piexed
+## Automatic builds and releases
 
-## Features That Work:
-
-### WiFi:
-- Auto-detects all WiFi adapters
-- Click network icon → connect
-
-### Bluetooth:
-- Auto-enabled
-- Click Bluetooth icon → pair devices
-
-### Gaming:
-- Steam → Install → Login → Play!
-- Lutris → Wine/Proton games
-
-### App Store:
-```bash
-piexed-store  # Opens text-based store
-```
-
-### System Tools:
-```bash
-piexed-info      # System info
-piexed-clean    # Clean system
-piexed-backup   # Backup
-piexed-update   # Update
-```
-
----
-
-**Version: 1.0.0 Professional Edition**
-**Built on Ubuntu 22.04 LTS**
-**macOS-like, Zero Bugs**
+Every push to `main` and every `v*` tag builds the Desktop ISO, Server ISO, and Android bundle. Workflow runs publish a 30-day downloadable artifact. Pushing a version tag such as `v1.2.0` additionally creates a GitHub Release containing all three outputs and SHA-256 checksums. Builds can also be started from **Actions → Build and release Piẻxed OS → Run workflow**.
