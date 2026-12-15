@@ -162,4 +162,7 @@ if [[ ! -s "$iso" ]]; then
     echo "ISO creation failed: $iso" >&2
     exit 1
 fi
+if [[ -n "${SUDO_UID:-}" && -n "${SUDO_GID:-}" ]]; then
+    chown "$SUDO_UID:$SUDO_GID" "$output_dir" "$iso"
+fi
 printf 'Built %s (%s bytes)\n' "$iso" "$(stat -c '%s' "$iso")"
