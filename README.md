@@ -74,7 +74,7 @@ piexed-music    # Music studio
 
 ## 📥 Download
 
-**[Get the latest ISO and release package](https://github.com/DOMyLinc/piexed-os/releases/latest)**
+**[Get the latest Desktop ISO, Server ISO, and Android bundle](https://github.com/DOMyLinc/piexed-os/releases/latest)**
 
 ---
 

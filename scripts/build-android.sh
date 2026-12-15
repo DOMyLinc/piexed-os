@@ -6,11 +6,16 @@
 
 set -euo pipefail
 
-PIEXED_VERSION="1.0.0"
+PIEXED_VERSION="${PIEXED_VERSION:-${1:-1.2.0}}"
 PIEXED_CODENAME="Android Edition"
 UBUNTU_BASE="jammy"
 ARCH="arm64"
-OUTPUT_DIR="$(pwd)/output"
+OUTPUT_DIR="${OUTPUT_DIR:-$(pwd)/output}"
+
+if [[ ! "$PIEXED_VERSION" =~ ^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$ ]]; then
+    echo "Invalid version: $PIEXED_VERSION" >&2
+    exit 2
+fi
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -40,14 +45,6 @@ print_banner() {
     ╚═══════════════════════════════════════════════════════════╝
 EOF
     echo -e "${NC}"
-}
-
-check_proot() {
-    if ! command -v proot &> /dev/null && ! command -v proot-distro &> /dev/null; then
-        log_error "proot or proot-distro is required"
-        log_info "Install it with: pkg install proot-distro"
-        exit 1
-    fi
 }
 
 create_ubuntu_chroot() {
@@ -100,7 +97,6 @@ apt-get install -y \
     build-essential
 
 useradd -m -s /bin/bash piexed || true
-echo "piexed:piexed" | chpasswd
 usermod -aG sudo piexed
 echo "piexed ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/piexed
 
@@ -256,8 +252,6 @@ chmod +x /usr/local/bin/piexed-info
 
 # Create user
 useradd -m -s /bin/bash piexed || true
-echo "piexed:piexed" | chpasswd
-
 echo "Piẻxed OS installed successfully!"
 echo ""
 echo "To launch desktop:"
@@ -321,12 +315,14 @@ INSTALLER
 main() {
     print_banner
     
-    check_proot
     mkdir -p "${OUTPUT_DIR}"
     
     create_android_install_script
     create_termux_script
     create_x11_script
+    for launcher in "${OUTPUT_DIR}"/piexed-android-*.sh; do
+        sed -i "s/1\\.0\\.0/${PIEXED_VERSION}/g" "$launcher"
+    done
     
     log_success "Android build completed!"
 }
