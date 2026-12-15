@@ -1,0 +1,10 @@
+# Piexed OS - Pi / low-end profile (MBs of RAM)
+# Trimmed for small devices.
+
+freebsd-base
+sudo bash vim
+openssh openssl
+python3 perl
+nginx php83
+piexed-fw piexed-update piexed-kpatch piexed-cmd piexed-terminal
+xfce lightdm firefox

@@ -1,0 +1,4 @@
+# Enterprise cluster node addresses (one per line).
+10.10.0.11
+10.10.0.12
+10.10.0.13

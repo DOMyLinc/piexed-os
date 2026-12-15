@@ -1,0 +1,6 @@
+---
+# AEGIS-OS update role defaults
+aegis_update_channel: "stable"
+aegis_verify_signatures: true
+aegis_kpatch_enable: true
+aegis_sbom_dir: "/var/db/aegis/sbom"

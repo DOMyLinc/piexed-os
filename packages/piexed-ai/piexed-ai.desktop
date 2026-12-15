@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Piexed AI
+Comment=Built-in assistant for Piexed OS
+Icon=assistant
+Exec=python3 /usr/local/share/piexed-ai/piexed-ai.py
+Terminal=false
+Categories=Utility;
+Keywords=ai;assistant;siri;piexed;
+StartupNotify=true

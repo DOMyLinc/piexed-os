@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Piexed Settings
+Comment=System settings for Piexed OS
+Icon=preferences-system
+Exec=python3 /usr/local/share/piexed-settings/piexed-settings.py
+Terminal=false
+Categories=Settings;System;
+Keywords=settings;preferences;piexed;
+StartupNotify=true

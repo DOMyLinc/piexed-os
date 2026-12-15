@@ -1,0 +1,17 @@
+---
+# AEGIS-OS base role defaults
+aegis_version: "9.1.0"
+aegis_release: "v5"
+aegis_profile: "desktop"
+aegis_user: "aegis"
+aegis_ssh_port: 22
+aegis_admin_nets:
+  - "192.168.1.0/24"
+  - "10.0.0.0/8"
+aegis_ntp_servers:
+  - "0.freebsd.pool.ntp.org"
+  - "1.freebsd.pool.ntp.org"
+aegis_dns_over_https: "https://cloudflare-dns.com/dns-query"
+aegis_telemetry: false
+aegis_tenant_uid_base: 20000
+aegis_allow_reboot: false

@@ -1,12 +1,18 @@
-# Piexed OS - Specification Document
+# Piexed OS - Specification Document (LEGACY)
+
+> **Legacy document.** This file describes an earlier Linux-based concept. It
+> is kept for history only and is **not** the build specification. The current
+> source of truth is `docs/ARCHITECTURE.md`, `docs/MULTIPLATFORM.md`,
+> `docs/COMPAT_MATRIX.md` and `docs/CLOUD.md`. AEGIS-OS is FreeBSD 14-STABLE.
+> It does not use GRUB, ext4, LUKS, APT, Flatpak, Snap or systemd.
 
 ## 1. Project Overview
 
 ### Project Name
-**Piexed OS** - A lightweight, professional Linux-based operating system designed for low-end hardware.
+**Piexed OS** - A lightweight, professional FreeBSD-based operating system designed for low-end hardware.
 
 ### Project Vision
-Piexed OS delivers a macOS-like experience on resource-constrained hardware, featuring a strawberry-themed identity and full Ubuntu compatibility. The OS provides a premium, polished computing environment while maintaining exceptional performance on systems with as little as 1GB RAM and 1GB storage.
+Piexed OS delivers a macOS-like experience on resource-constrained hardware, on a FreeBSD 14-STABLE base, with full privacy and no tracking. The OS provides a premium, polished computing environment while maintaining exceptional performance on systems with as little as 1GB RAM and 1GB storage.
 
 ### Target Users
 - Users with older or low-spec hardware seeking modern OS experience
@@ -16,11 +22,11 @@ Piexed OS delivers a macOS-like experience on resource-constrained hardware, fea
 - Organizations requiring lightweight, customizable desktop environments
 
 ### Technical Foundation
-- **Base Distribution**: Ubuntu (LTS releases)
-- **Package Format**: DEB (Ubuntu/Debian compatible)
-- **Init System**: OpenRC (lightweight) or systemd (compatibility)
-- **Desktop Environment**: Custom lightweight environment based on XFCE/LXQt components
-- **Kernel**: Linux LTS with hardware enablement stack
+- **Base Distribution**: FreeBSD 14-STABLE
+- **Package Format**: pkg + ports (Linux binaries via Linuxulator compat)
+- **Init System**: FreeBSD rc.d
+- **Desktop Environment**: Custom lightweight environment based on XFCE components
+- **Kernel**: FreeBSD 14-STABLE with the AEGIS patch set
 
 ---
 
@@ -275,7 +281,7 @@ font-family: 'Piexed Mono', 'SF Mono', 'Noto Sans Mono', monospace;
 - **Build Tools**: Make, CMake, Ninja
 - **Version Control**: Git (pre-installed)
 - **IDE Support**: VS Code installation available
-- **Container Support**: Docker, Podman
+- **Container Support**: No native Docker/Podman. Linux containers run in a Linux bhyve guest. See `docs/CLOUD.md`.
 - **Virtualization**: QEMU, VirtualBox compatible
 
 ##### Terminal Emulator
@@ -526,8 +532,8 @@ piexed-os-repository/
 
 ## 8. Version Information
 
-- **Version**: 1.0.0
-- **Codename**: Strawberry Fields
+- **Version**: 9.0.1
+- **Codename**: Pi
 - **Release Date**: TBD
-- **Kernel**: 6.1 LTS (default)
-- **Base**: Ubuntu 24.04 LTS
+- **Kernel**: FreeBSD 14-STABLE (Piexed patch set)
+- **Base**: FreeBSD 14-STABLE

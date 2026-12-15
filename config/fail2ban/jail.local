@@ -1,0 +1,61 @@
+# AEGIS-OS — fail2ban configuration (pf backend, progressive bans)
+# Install to /usr/local/etc/fail2ban/jail.local (FreeBSD)
+# CrowdSec is the primary reputation engine; fail2ban handles per-service
+# bans with progressive delays. Both write to pf tables.
+
+[DEFAULT]
+backend = auto
+bantime = 1h
+bantime.increment = true
+bantime.factor = 2
+bantime.maxtime = 1w
+findtime = 10m
+maxretry = 5
+banaction = pf
+banaction_allports = pf
+ignoreip = 127.0.0.1/8 ::1 192.168.0.0/16 10.0.0.0/8
+
+[sshd]
+enabled = true
+port = ssh
+filter = sshd
+logpath = /var/log/auth.log
+maxretry = 4
+findtime = 5m
+bantime = 2h
+bantime.increment = true
+bantime.factor = 4
+bantime.maxtime = 1w
+
+[nginx-http-auth]
+enabled = true
+port = http,https
+filter = nginx-http-auth
+logpath = /var/log/nginx/error.log
+maxretry = 5
+findtime = 5m
+bantime = 1h
+
+[nginx-botsearch]
+enabled = false
+port = http,https
+filter = nginx-botsearch
+logpath = /var/log/nginx/access.log
+maxretry = 2
+bantime = 1d
+
+[aegis-wazuh]
+enabled = true
+port = 1514,1515
+filter = sshd
+logpath = /var/ossec/logs/ossec.log
+maxretry = 5
+bantime = 1h
+
+[recidive]
+enabled = true
+logpath = /var/log/fail2ban.log
+banaction = pf
+bantime = 1w
+findtime = 1d
+maxretry = 3

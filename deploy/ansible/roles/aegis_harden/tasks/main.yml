@@ -1,0 +1,101 @@
+---
+# AEGIS-OS harden role: SSH, FIDO2, TPM, Capsicum, rctl, loader.conf.
+- name: Harden SSH daemon (key-only, no root login, strong crypto)
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/aegis.conf
+    mode: "0644"
+    content: |
+      PermitRootLogin no
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PubkeyAuthentication yes
+      PermitEmptyPasswords no
+      MaxAuthTries 4
+      LoginGraceTime 30
+      AllowAgentForwarding no
+      X11Forwarding no
+      AllowTcpForwarding no
+      KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256
+      Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+      MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
+  notify: Restart sshd
+
+- name: Enforce login sudo with FIDO2 key (U2F)
+  ansible.builtin.copy:
+    dest: /usr/local/etc/sudoers.d/aegis-fido2
+    mode: "0440"
+    content: |
+      # Require a FIDO2 hardware key for privileged shell access.
+      # Enroll with: pamu2fcfg -u %u >> /var/db/aegis/u2f_mappings
+      Defaults match_group wheel pam_u2f.so nouserok
+  when: aegis_fido2_required
+
+- name: Disable loader autostart injection and set secure boot flags
+  ansible.builtin.copy:
+    dest: /boot/loader.conf.d/aegis.conf
+    mode: "0644"
+    content: |
+      security.bsd.see_other_uids=0
+      security.bsd.see_other_gids=0
+      security.mac.portacl.rules=""
+      autoboot_delay="2"
+      beastie_disable="YES"
+      loader_color="NO"
+  when: aegis_secure_boot
+
+- name: Configure TPM 2.0 measured boot enforcement (non-Pi)
+  ansible.builtin.copy:
+    dest: /var/db/aegis/tpm-policy.conf
+    mode: "0600"
+    content: |
+      mode=enforce
+      pcrs=sha256:0,1,2,4,7
+      on_mismatch=lock-secrets-and-safe-mode
+      reference=/var/db/aegis/pcr.reference
+      reference_hash=/var/db/aegis/pcr.reference.hash
+  when: aegis_tpm_enforce | bool
+
+- name: Configure Pi OTP + U-Boot verified boot policy
+  ansible.builtin.copy:
+    dest: /var/db/aegis/pi-boot-policy.conf
+    mode: "0600"
+    content: |
+      bootloader=u-boot
+      verified_boot=yes
+      otp_attestation=yes
+      dtb=/boot/dtb/broadcom/bcm2711-rpi-4-b.dtb
+      kernel_sig_required=yes
+  when: aegis_profile == "pi"
+
+- name: Enforce Capsicum statement (all daemons use capability mode)
+  ansible.builtin.copy:
+    dest: /etc/aegis-capsicum.conf
+    mode: "0644"
+    content: |
+      # AEGIS-OS daemons must call cap_enter() after startup.
+      # audited daemons: aegis-core, aegis-fw, aegis-behavior, cloudflared, crowdsec
+      enabled=yes
+      denied_syscalls=open,connect,unlink,execve
+
+- name: Apply rctl memory/CPU caps to jails
+  ansible.builtin.shell: |
+    rctl -a jail:cloudflared:memoryuse:deny=256M 2>/dev/null || true
+    rctl -a jail:wazuh-agent:memoryuse:deny=512M 2>/dev/null || true
+    rctl -a jail:suricata:memoryuse:deny=1G 2>/dev/null || true
+    rctl -a jail:crowdsec:memoryuse:deny=256M 2>/dev/null || true
+  when: aegis_jail_rctl
+  changed_when: false
+
+- name: Disable unneeded services
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: stopped
+    enabled: false
+  loop:
+    - sendmail
+    - rpcbind
+    - inetd
+    - ftpd
+    - telnetd
+    - rshd
+  ignore_errors: true

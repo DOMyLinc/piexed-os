@@ -1,0 +1,43 @@
+# AEGIS-OS — CrowdSec local configuration (all profiles)
+# Install to /usr/local/etc/crowdsec/config.yaml (jail: crowdsec)
+# Community blocklist + local decisions. Never blocks RFC1918 or admin nets.
+
+config_paths:
+  config_dir: /usr/local/etc/crowdsec/
+  data_dir: /var/db/crowdsec/
+  hub_dir: /usr/local/etc/crowdsec/hub/
+  index_path: /usr/local/etc/crowdsec/hub/.index.json
+
+crowdsec_service:
+  acquisition_path: /usr/local/etc/crowdsec/acquis.yaml
+  parser_routines: 1
+
+api:
+  client:
+    insecure_skip_verify: false
+    credentials_path: /usr/local/etc/crowdsec/local_api_credentials.yaml
+  server:
+    log_level: info
+    listen_uri: 127.0.0.1:8080
+    profiles_path: /usr/local/etc/crowdsec/profiles.yaml
+    online_client:
+      credentials_path: /usr/local/etc/crowdsec/online_api_credentials.yaml
+
+db_config:
+  type: sqlite
+  db_path: /var/db/crowdsec/crowdsec.db
+  flush:
+    max_items: 5000
+    max_age: 7d
+
+general:
+  online_client:
+    cache_timeout: 20s
+  lockdown: false
+
+# Local decisions only by default. Community feed is opt-in (privacy-first):
+#   cscli collections install crowdsecurity/linux
+#   cscli parsers install crowdsecurity/syslog-logs
+papi_client:
+  enabled: false
+  cache_timeout: 20s

@@ -2,7 +2,7 @@
 Version=1.0
 Type=Application
 Name=Piexed Store
-Comment=Install applications from Ubuntu, Flatpak, and Snap
+Comment=Install applications from FreeBSD pkg and ports
 Icon=strawberry
 Exec=python3 /usr/local/share/piexed-store/app_store.py
 Terminal=false

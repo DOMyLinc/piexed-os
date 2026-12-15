@@ -337,7 +337,7 @@ class AppStoreWindow(Gtk.Window):
 
         def install_thread():
             try:
-                result = subprocess.run(["pkexec", "apt-get", "install", "-y", app["pkgname"]], capture_output=True, text=True)
+                result = subprocess.run(["pkexec", "pkg", "install", "-y", app["pkgname"]], capture_output=True, text=True)
                 GLib.idle_add(lambda: self.on_install_complete(app, result.returncode == 0))
             except Exception as e:
                 GLib.idle_add(lambda: self.on_install_failed(app, str(e)))
@@ -366,7 +366,7 @@ class AppStoreWindow(Gtk.Window):
 
         def update_thread():
             try:
-                subprocess.run(["pkexec", "apt-get", "update"], capture_output=True)
+                subprocess.run(["pkexec", "pkg", "update"], capture_output=True)
                 GLib.idle_add(lambda: self.on_update_complete(True))
             except:
                 GLib.idle_add(lambda: self.on_update_complete(False))

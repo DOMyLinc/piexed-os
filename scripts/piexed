@@ -1,0 +1,37 @@
+#!/bin/sh
+# Piexed OS - global command entry point
+# Usage: piexed <command> [args]
+# Commands: settings ai terminal store update patch firewall status help
+
+set -eu
+
+CMD="${1:-help}"
+shift 2>/dev/null || true
+
+case "$CMD" in
+    settings)   exec python3 /usr/local/share/piexed-settings/piexed-settings.py "$@" ;;
+    ai)         exec python3 /usr/local/share/piexed-ai/piexed-ai.py "$@" ;;
+    terminal)   exec /usr/local/bin/piexed-terminal "$@" ;;
+    store)      exec python3 /usr/local/share/piexed-store/app_store.py "$@" ;;
+    update)     exec /usr/local/bin/piexed-update "$@" ;;
+    patch)      exec /usr/local/bin/piexed-kpatch "$@" ;;
+    firewall)   exec /usr/local/bin/piexed-fw-ctl "$@" ;;
+    compat)     exec /usr/local/bin/piexed-compat "$@" ;;
+    status)     piexed-update --status; piexed-kpatch --status; piexed-fw-ctl status 2>/dev/null || true ;;
+    cmd)        exec python3 /usr/local/share/piexed-cmd/piexed-cmd.py "$@" ;;
+    help|*)
+        cat <<'EOF'
+Piexed OS global command
+  piexed settings      Open Settings
+  piexed ai            Open Piexed AI assistant
+  piexed terminal      Open Terminal (use --ssh user@host)
+  piexed store         Open Piexed Store
+  piexed update        Update system (--check|--update)
+  piexed patch         Kernel auto-patch (--patch)
+  piexed firewall      Firewall control (status|panic|unpanic)
+  piexed compat        Compatibility (Windows/Android/Mac apps)
+  piexed cmd           Command palette
+  piexed status        System status
+EOF
+        ;;
+esac

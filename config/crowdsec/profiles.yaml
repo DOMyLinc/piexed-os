@@ -1,0 +1,19 @@
+# AEGIS-OS — CrowdSec profiles: local decisions -> pf bouncer
+name: aegis-default
+filters:
+  - Alert.Remediation == true && Alert.GetScope() == "Ip"
+  - Alert.Remediation == true && Alert.GetScope() == "Range"
+decisions:
+  - type: ban
+    duration: 4h
+  - type: captcha
+    duration: 1h
+on_success: break
+---
+name: aegis-whitelist-admins
+filters:
+  - Alert.GetScope() == "Ip" && (Alert.GetValue() startsWith "192.168." || Alert.GetValue() startsWith "10." || Alert.GetValue() startsWith "127.")
+decisions:
+  - type: ban
+    duration: 0s
+on_success: break

@@ -1,0 +1,16 @@
+# Piexed AEGIS — Enterprise profile (multi-node cluster)
+# Same security core as Pi/Desktop/Server + central Wazuh, SSO, multi-tenant.
+freebsd-base
+sudo doas ca_root_nss curl
+openssh-portable
+python3 perl
+rust go node20
+nginx postgresql16-server redis
+wazuh-agent wazuh-manager
+crowdsec fail2ban suricata
+yara clamav aide osquery
+tpm2-tools tpm2-tss
+cloudflared
+vault keycloak keycloak
+ansible terraform rclone age
+piexed-fw piexed-update piexed-kpatch

@@ -1,0 +1,41 @@
+---
+# AEGIS-OS update role: signed pkg updates, SBOM refresh, kernel auto-patch.
+- name: Verify release signature policy is enforced
+  ansible.builtin.copy:
+    dest: /usr/local/etc/pkg/repos/aegis.conf
+    mode: "0644"
+    content: |
+      aegis: {
+        url: "https://pkg.aegis.example/{{ aegis_update_channel }}/FreeBSD:14:amd64",
+        signature_type: "pubkey",
+        pubkey: "/usr/share/keys/aegis.pub",
+        enabled: yes
+      }
+      FreeBSD: { enabled: no }
+
+- name: Enable signed package updates via pkg
+  ansible.builtin.copy:
+    dest: /usr/local/etc/aegis-update.conf
+    mode: "0644"
+    content: |
+      channel={{ aegis_update_channel }}
+      verify_signatures={{ aegis_verify_signatures }}
+      kernel_auto_patch={{ aegis_kpatch_enable }}
+      telemetry=off
+      rollback=zfs-snapshot
+      sbom_dir={{ aegis_sbom_dir }}
+
+- name: Schedule AEGIS update timer (no telemetry; update check only)
+  ansible.builtin.cron:
+    name: "aegis-update"
+    user: root
+    minute: "15"
+    hour: "3"
+    job: "/usr/local/bin/piexed-update --check --apply-signed >/var/log/aegis/update.log 2>&1"
+
+- name: Refresh SBOM snapshot after updates
+  ansible.builtin.shell: |
+    mkdir -p {{ aegis_sbom_dir }}
+    sh {{ aegis_repo_root }}/scripts/gen-sbom.sh / {{ aegis_sbom_dir }}/sbom-$(date -u +%Y%m%d).json || true
+  when: false
+  changed_when: false

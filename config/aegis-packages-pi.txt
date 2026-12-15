@@ -1,0 +1,14 @@
+# AEGIS-Pi package bundle (ARM64, budget <300 MB idle RAM)
+sudo doas
+ca_root_nss curl
+python3
+piexed-fw piexed-update piexed-kpatch
+wazuh-agent
+crowdsec
+fail2ban
+yara
+clamav
+aide
+osquery
+tpm2-tools
+tmux

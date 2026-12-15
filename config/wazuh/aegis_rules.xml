@@ -1,0 +1,44 @@
+<!-- AEGIS-OS custom Wazuh rules -->
+<!-- Install to /var/ossec/etc/rules/aegis_rules.xml on the manager -->
+<group name="aegis,">
+  <rule id="100100" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="rule">reverse_shell</field>
+    <description>AEGIS: reverse shell behavior detected</description>
+    <mitre><id>T1059.004</id></mitre>
+  </rule>
+
+  <rule id="100101" level="14">
+    <decoded_as>json</decoded_as>
+    <field name="rule">security_control_tamper</field>
+    <description>AEGIS: security control tampered (pf/audit/wazuh/aegis-core)</description>
+    <mitre><id>T1562.001</id></mitre>
+  </rule>
+
+  <rule id="100102" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="rule">kernel_module_load</field>
+    <description>AEGIS: kernel module load observed</description>
+    <mitre><id>T1547.006</id></mitre>
+  </rule>
+
+  <rule id="100103" level="10">
+    <decoded_as>json</decoded_as>
+    <field name="rule">persistence_write</field>
+    <description>AEGIS: persistence file modified</description>
+    <mitre><id>T1543</id></mitre>
+  </rule>
+
+  <rule id="100104" level="12">
+    <decoded_as>json</decoded_as>
+    <field name="rule">privilege_abuse</field>
+    <description>AEGIS: privileged action by non-root login</description>
+    <mitre><id>T1548</id></mitre>
+  </rule>
+
+  <rule id="100105" level="10">
+    <if_sid>100100,100101,100102,100103,100104</if_sid>
+    <field name="tenant" type="pcre2">.+</field>
+    <description>AEGIS: tenant-scoped alert</description>
+  </rule>
+</group>

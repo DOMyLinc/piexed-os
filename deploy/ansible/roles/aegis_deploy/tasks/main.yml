@@ -1,0 +1,117 @@
+---
+# AEGIS-OS deploy role: install pf, jails, Wazuh, CrowdSec, Suricata, cloudflared.
+- name: Select pf ruleset for profile
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/pf/pf.conf.{{ aegis_profile }}"
+    dest: /etc/pf.conf
+    mode: "0644"
+  notify: Reload pf
+
+- name: Install pf helper tables
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/pf/{{ item }}"
+    dest: "/etc/{{ item }}"
+    mode: "0644"
+  loop:
+    - pf.geoip.block
+    - pf.admins
+    - pf.cluster
+  when: item != "pf.cluster" or aegis_profile == "enterprise"
+
+- name: Install jail configs
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/jails/jail.conf"
+    dest: /usr/local/etc/jail.conf
+    mode: "0644"
+  notify: Reload jails
+
+- name: Install Wazuh agent config
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/wazuh/agent.conf"
+    dest: /var/ossec/etc/ossec.conf
+    mode: "0640"
+  notify: Restart wazuh-agent
+
+- name: Install CrowdSec configs
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/crowdsec/{{ item }}"
+    dest: "/usr/local/etc/crowdsec/{{ item }}"
+    mode: "0640"
+  loop:
+    - config.yaml
+    - acquis.yaml
+    - profiles.yaml
+    - pf_bouncer.yaml
+  when: aegis_enable_crowdsec
+  notify: Restart crowdsec
+
+- name: Install Suricata config + custom rules
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/suricata/{{ item }}"
+    dest: "/usr/local/etc/suricata/{{ item }}"
+    mode: "0640"
+  loop:
+    - suricata.yaml
+    - aegis.rules
+  when: aegis_enable_suricata
+  notify: Restart suricata
+
+- name: Install AIDE baseline config
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/aide/aide.conf"
+    dest: /usr/local/etc/aide.conf
+    mode: "0640"
+
+- name: Install osquery config
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/osquery/osquery.conf"
+    dest: /usr/local/etc/osquery/osquery.conf
+    mode: "0640"
+
+- name: Install YARA rules and freshclam config
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0640"
+  loop:
+    - { src: "yara/aegis_rules.yar", dest: "/usr/local/etc/yara/aegis_rules.yar" }
+    - { src: "clamav/freshclam.conf", dest: "/usr/local/etc/clamav/freshclam.conf" }
+
+- name: Install fail2ban config
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/fail2ban/jail.local"
+    dest: /usr/local/etc/fail2ban/jail.local
+    mode: "0640"
+  notify: Restart fail2ban
+
+- name: Install behavioral engine dtrace probes and audit config
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/dtrace/aegis.d"
+    dest: /usr/local/share/aegis/aegis.d
+    mode: "0644"
+
+- name: Install Wazuh manager config on manager hosts
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/wazuh/{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0640"
+  loop:
+    - { src: "manager.conf", dest: "/var/ossec/etc/ossec.conf" }
+    - { src: "aegis_rules.xml", dest: "/var/ossec/etc/rules/aegis_rules.xml" }
+  when: aegis_enable_wazuh_manager or inventory_hostname in groups.get('wazuh_manager', [])
+  notify: Restart wazuh-manager
+
+- name: Install Cloudflare Tunnel jail config
+  ansible.builtin.copy:
+    src: "{{ aegis_repo_root }}/config/cloudflare/jail.conf"
+    dest: /usr/local/etc/jail.conf.d/cloudflared.conf
+    mode: "0644"
+  when: aegis_enable_cloudflared
+  notify: Reload jails
+
+- name: Enable profile services
+  ansible.builtin.service:
+    name: "{{ item }}"
+    state: started
+    enabled: true
+  loop: "{{ ['pf', 'jail', 'wazuh-agent'] + (['crowdsec', 'fail2ban'] if aegis_enable_crowdsec else []) + (['suricata'] if aegis_enable_suricata else []) }}"

@@ -1,0 +1,12 @@
+# Piexed OS - Server profile
+# Minimal headless install for servers.
+
+freebsd-base
+sudo bash zsh tmux vim
+openssh openssl
+rust go python3 ruby perl node20
+postgresql16-server redis nginx apache24 mysql80-server
+php83 phpmyadmin
+# Docker/Podman are not native on FreeBSD. Use a Linux bhyve guest.
+piexed-fw piexed-update piexed-kpatch piexed-cmd
+pf sudo

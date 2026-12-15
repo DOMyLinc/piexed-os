@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Piexed Command
+Comment=Global command palette
+Icon=system-run
+Exec=python3 /usr/local/share/piexed-cmd/piexed-cmd.py
+Terminal=false
+Categories=System;
+Keywords=command;palette;search;
+StartupNotify=true
+X-GNOME-Super-Key=Command

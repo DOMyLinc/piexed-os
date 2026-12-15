@@ -1,0 +1,8 @@
+---
+# AEGIS-OS deploy role: copy configs and start profile services.
+aegis_repo_root: "{{ playbook_dir }}/../../.."
+aegis_enable_cloudflared: false
+aegis_enable_wazuh_manager: false
+aegis_enable_suricata: true
+aegis_enable_crowdsec: true
+aegis_enable_keycloak: false

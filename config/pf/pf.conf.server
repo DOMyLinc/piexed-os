@@ -1,0 +1,52 @@
+# AEGIS-OS — pf ruleset: AEGIS-Server profile
+# Headless server: web apps in jails. Public HTTP/HTTPS is only reachable
+# through Cloudflare Tunnel (loopback). Direct 80/443 is rate-limited and
+# expected to be closed when cloudflared is active.
+
+set skip on lo0
+set block-policy drop
+set loginterface egress
+set limit states 500000
+set limit src-nodes 100000
+set syncookies always
+
+scrub in all fragment reassemble
+scrub out all random-id max-mss 1440
+
+table <bruteforce> persist
+table <tarpit> persist
+table <geo_block> persist file "/etc/pf.geoip.block"
+table <crowdsec_banned> persist file "/var/db/crowdsec/pf_bouncer.txt"
+table <admin_nets> persist file "/etc/pf.admins"
+
+block in quick from <geo_block>
+block in quick from <crowdsec_banned>
+block in quick from <bruteforce> to any port { 22, 80, 443, 8443 }
+
+block all
+
+# Outbound: DNS, NTP, HTTPS updates, Cloudflare edge, Wazuh manager forward.
+pass out quick proto udp from any to any port { 53, 123, 443 } keep state
+pass out quick proto tcp from any to any port { 53, 80, 443, 1514, 7844, 8443 } keep state
+pass out quick proto icmp all keep state
+
+# SSH: only from admin networks, key-only, rate limited.
+pass in quick on egress proto tcp from <admin_nets> to (egress) port 22 \
+    flags S/SA keep state (max-src-conn 4, max-src-conn-rate 6/60, \
+    overload <bruteforce> flush global)
+
+# Optional direct HTTPS (disable when Cloudflare Tunnel only).
+# pass in quick on egress proto tcp from any to (egress) port 443 \
+#     flags S/SA keep state (max-src-conn 100, max-src-conn-rate 60/60, \
+#     overload <bruteforce> flush global)
+
+# Wazuh manager (Enterprise/SIEM) on LAN only, port 1514/1515.
+table <wazuh_agents> const { 192.168.1.0/24, 10.0.0.0/24 }
+pass in quick on egress proto tcp from <wazuh_agents> to (egress) port { 1514, 1515 } keep state
+
+# ICMP limited.
+pass in quick proto icmp from any to (egress) icmp-type { echoreq } \
+    keep state (max-pkt-rate 5/10)
+
+# Tarpit.
+pass in quick from <tarpit> to any keep state (tcp.established 0)

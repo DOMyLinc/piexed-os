@@ -1,0 +1,91 @@
+{
+  "realm": "aegis",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "verifyEmail": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "waitIncrementSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "failureFactor": 5,
+  "requiredActions": [
+    { "alias": "CONFIGURE_TOTP", "name": "Configure OTP", "enabled": true, "defaultAction": true },
+    { "alias": "webauthn-register", "name": "Register WebAuthn", "enabled": true, "defaultAction": false }
+  ],
+  "roles": {
+    "realm": [
+      { "name": "user", "description": "Normal AEGIS user" },
+      { "name": "operator", "description": "Operates services, cannot change security policy" },
+      { "name": "security-officer", "description": "Approves sensitive actions and break-glass (matches Audited Root)" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "aegis-shield",
+      "name": "AEGIS Shield Web UI",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["https://shield.aegis.example/oauth2/callback"],
+      "webOrigins": ["https://shield.aegis.example"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "https://shield.aegis.example/"
+      }
+    },
+    {
+      "clientId": "aegis-cli",
+      "name": "AEGIS CLI",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "identityProviders": [
+    {
+      "alias": "freeipa-ldap",
+      "providerId": "ldap",
+      "enabled": false,
+      "config": {
+        "vendor": "other",
+        "connectionUrl": "ldap://ldap.aegis.local:389",
+        "bindDn": "cn=keycloak,cn=sysaccounts,cn=etc,dc=aegis,dc=local",
+        "bindCredential": "${LDAP_BIND_PASSWORD}",
+        "usersDn": "cn=users,cn=accounts,dc=aegis,dc=local",
+        "usernameLDAPAttribute": "uid",
+        "rdnLDAPAttribute": "uid",
+        "uuidLDAPAttribute": "ipaUniqueID",
+        "userObjectClasses": "inetOrgPerson, posixAccount",
+        "editMode": "READ_ONLY",
+        "importEnabled": true,
+        "syncRegistrations": false
+      }
+    }
+  ],
+  "smtpServer": {},
+  "eventsEnabled": true,
+  "eventsExpiration": 7776000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "browserSecurityHeaders": {
+    "xFrameOptions": "SAMEORIGIN",
+    "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none';",
+    "strictTransportSecurity": "max-age=31536000; includeSubDomains"
+  }
+}

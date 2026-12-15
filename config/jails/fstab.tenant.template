@@ -1,0 +1,3 @@
+# Per-tenant fstab template. Only this tenant's dataset is visible.
+# /usr/local/jails/%TENANT%/data  is the tenant dataset mount point.
+# No host paths are mounted. Tenant cannot see other tenants or the host.

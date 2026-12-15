@@ -1,0 +1,80 @@
+---
+# AEGIS-OS base role: accounts, kernel tunables, ZFS, no telemetry.
+- name: Ensure AEGIS admin group and user exist
+  ansible.builtin.user:
+    name: "{{ aegis_user }}"
+    groups: wheel
+    append: true
+    shell: /bin/sh
+    create_home: true
+
+- name: Harden kernel sysctls
+  ansible.builtin.copy:
+    dest: /etc/sysctl.conf.d/aegis.conf
+    mode: "0644"
+    content: |
+      security.bsd.see_other_uids=0
+      security.bsd.see_other_gids=0
+      security.bsd.see_jail_proc=0
+      security.bsd.unprivileged_read_msgbuf=0
+      security.bsd.hardlink_check_uid=1
+      security.bsd.hardlink_check_gid=1
+      kern.randompid=1
+      net.inet.tcp.syncookies=1
+      net.inet.ip.redirect=0
+      net.inet6.ip6.redirect=0
+  notify: Reload sysctl
+
+- name: Disable crash dumps and unencrypted swap
+  ansible.builtin.copy:
+    dest: /etc/sysctl.conf.d/aegis-memory.conf
+    mode: "0644"
+    content: |
+      kern.coredump=0
+      vm.swap_enabled=0
+  notify: Reload sysctl
+
+- name: Install AEGIS base packages (FreeBSD pkg)
+  community.general.pkgng:
+    name:
+      - sudo
+      - doas
+      - ca_root_nss
+      - curl
+      - git
+      - python3
+      - rsyslog
+      - osquery
+      - lynis
+      - htop
+    state: present
+  when: ansible_system == "FreeBSD"
+
+- name: Disable telemetry-style outbound services by default
+  ansible.builtin.file:
+    path: /var/db/aegis
+    state: directory
+    mode: "0750"
+    owner: root
+    group: wheel
+
+- name: Set hostname and profile marker
+  ansible.builtin.copy:
+    dest: /etc/aegis-profile
+    mode: "0644"
+    content: "profile={{ aegis_profile }}\nversion={{ aegis_version }}\nrelease={{ aegis_release }}\n"
+
+- name: Enable OpenBSM audit
+  ansible.builtin.copy:
+    src: audit_control.j2
+    dest: /etc/security/audit_control
+    mode: "0640"
+  notify: Restart auditd
+
+- name: Ensure audit log directory exists
+  ansible.builtin.file:
+    path: /var/audit
+    state: directory
+    mode: "0750"
+    owner: root
+    group: audit

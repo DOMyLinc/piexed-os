@@ -1,0 +1,32 @@
+# AEGIS-OS — cloudflared tunnel config (runs inside the cloudflared jail)
+# Install to /usr/local/etc/cloudflared/config.yml
+# Token comes from Vault at runtime (never in this file).
+# Setup: sh scripts/cloudflare-setup.sh
+
+tunnel: aegis-shield
+credentials-file: /usr/local/etc/cloudflared/aegis-shield.json
+no-autoupdate: true
+protocol: quic
+loglevel: info
+logfile: /var/log/cloudflared/cloudflared.log
+
+originRequest:
+  connectTimeout: 15s
+  keepAliveTimeout: 90s
+  noHappyEyeballs: true
+  tlsTimeout: 10s
+
+ingress:
+  # AEGIS Shield web UI (behind Cloudflare Access / Zero Trust)
+  - hostname: shield.aegis.example
+    service: http://127.0.0.1:8443
+  # Public tenant web app
+  - hostname: app.aegis.example
+    service: http://127.0.0.1:8080
+  # Wazuh dashboard (admin only, behind CF Access)
+  - hostname: wazuh.aegis.example
+    service: https://127.0.0.1:5601
+    originRequest:
+      noTLSVerify: false
+  # Catch-all: refuse unknown hostnames.
+  - service: http_status:404

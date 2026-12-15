@@ -1,0 +1,28 @@
+# AEGIS-OS — per-tenant jail template (Enterprise)
+# Create a tenant:
+#   sh scripts/tenant-create.sh <tenant> <ipv4 10.77.2.x>
+# Each tenant gets:
+#   - ZFS dataset  zroot/aegis/tenants/<tenant>  (encrypted, snapshotted)
+#   - jail         <tenant>  (own network namespace, own root)
+#   - audit log    /var/audit/tenants/<tenant>.jsonl (hash-chained, WORM export)
+#   - Wazuh        agent group "tenant-<tenant>" with its own dashboard
+# No cross-tenant visibility: mount points are unique, jail vnets are isolated.
+
+%TENANT% {
+    exec.start = "/bin/sh /etc/rc.shutdown";
+    exec.stop = "/bin/sh /etc/rc.shutdown";
+    path = "/usr/local/jails/%TENANT%";
+    ip4.addr = "lo1|%TENANT_IP%";
+    vnet;
+    vnet.interface = "vnet-%TENANT%";
+    host.hostname = "%TENANT%.tenants.aegis.local";
+    mount.fstab = "/usr/local/etc/fstab.tenant.%TENANT%";
+    # Resource caps per tenant (rctl):
+    #   rctl -a jail:%TENANT%:memoryuse:deny=2G
+    #   rctl -a jail:%TENANT%:pcpu:deny=200
+    allow.raw_sockets = 0;
+    allow.mount = 0;
+    enforce_statfs = 2;
+    children.max = 0;
+    securelevel = 3;
+}

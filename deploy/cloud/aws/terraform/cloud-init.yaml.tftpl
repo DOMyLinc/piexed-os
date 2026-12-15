@@ -1,0 +1,47 @@
+#cloud-config
+# AEGIS-OS cloud-init. First boot only. No secrets in user data.
+hostname: ${hostname}
+preserve_hostname: false
+disable_root: true
+ssh_pwauth: false
+
+write_files:
+  - path: /usr/local/sbin/aegis-cloud-bootstrap
+    owner: root:wheel
+    permissions: '0700'
+    content: |
+      #!/bin/sh
+      set -eu
+
+      TMP=/tmp/aegis-cloud-bundle.tar.gz
+      I=1
+      while ! fetch -q -o "$TMP" "${bundle_url}"; do
+        if [ "$I" -ge 5 ]; then
+          echo "AEGIS: could not fetch the bundle" >&2
+          exit 1
+        fi
+        I=$((I + 1))
+        sleep 10
+      done
+
+      GOT=$(sha256 -q "$TMP")
+      if [ "$GOT" != "${bundle_sha256}" ]; then
+        echo "AEGIS: bundle SHA-256 mismatch" >&2
+        rm -f "$TMP"
+        exit 1
+      fi
+
+      install -d -m 0755 /usr/local/share/aegis-cloud
+      tar -xzf "$TMP" -C /usr/local/share/aegis-cloud --strip-components=1
+      rm -f "$TMP"
+
+      AEGIS_CLOUD_PROVIDER=aws \
+      AEGIS_CLOUD_REGION=${aws_region} \
+      AEGIS_BUNDLE_SHA256=${bundle_sha256} \
+      sh /usr/local/share/aegis-cloud/scripts/cloud-bootstrap.sh ${profile}
+
+runcmd:
+  - [ sh, -c, "sysrc sshd_enable=YES" ]
+  - [ sh, -c, "/usr/local/sbin/aegis-cloud-bootstrap" ]
+
+final_message: "AEGIS cloud-init complete. Check /var/log/cloud-init-output.log and /etc/aegis/cloud.conf."

@@ -1,0 +1,27 @@
+# AEGIS-Enterprise package bundle (multi-node, budget <2 GB per node)
+sudo doas
+ca_root_nss curl
+python3
+piexed-fw piexed-update piexed-kpatch
+wazuh-agent wazuh-manager
+crowdsec
+fail2ban
+suricata
+yara
+clamav
+aide
+osquery
+tpm2-tools tpm2-tss
+cloudflared
+nginx
+postgresql16-server
+redis
+vault
+keycloak
+ansible
+terraform
+rclone
+age
+lynis
+unbound
+wireguard-tools

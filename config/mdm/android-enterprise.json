@@ -1,0 +1,31 @@
+{
+  "displayName": "AEGIS Android Enterprise Profile",
+  "description": "Passcode + VPN + cert + hardening for AEGIS-managed Android devices",
+  "profileType": "MANAGED_DEVICE",
+  "policies": {
+    "passthroughEnabled": false,
+    "debuggingFeaturesAllowed": false,
+    "installUnknownSourcesAllowed": false,
+    "cameraDisabled": true,
+    "encyptionPolicy": "ENCRYPTED",
+    "keyguardDisabled": false,
+    "minimumApiLevel": 30,
+    "passwordRequirements": {
+      "passwordRequired": true,
+      "passwordQuality": "ALPHABETIC",
+      "passwordMinimumLength": 12,
+      "passwordMinimumLetters": 1,
+      "passwordMinimumNumeric": 1
+    },
+    "deviceOwnerLockScreenInfo": "Managed by AEGIS-OS MDM",
+    "wifiConfigsDisallowed": [],
+    "vpn": {
+      "name": "AEGIS WireGuard",
+      "alwaysOn": true
+    },
+    "webauthn": {
+      "enabled": true,
+      "rpId": "aegis.example"
+    }
+  }
+}

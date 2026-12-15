@@ -1,0 +1,26 @@
+# AEGIS-OS — CrowdSec pf bouncer (cs-firewall-bouncer / cs-pf-bouncer)
+# Install to /usr/local/etc/crowdsec/bouncers/crowdsec-firewall-bouncer.yaml
+# Writes banned IPs to the pf table <crowdsec_banned> loaded by pf.conf.
+mode: pf
+daemonize: true
+log_mode: file
+log_dir: /var/log/
+log_level: info
+log_media: file
+log_max_size: 20
+log_max_backups: 3
+log_max_age: 30
+log_compression: true
+
+pf:
+  # FreeBSD pf table referenced in config/pf/pf.conf.*
+  table: crowdsec_banned
+  # Never ban internal networks, loopback, or admin ranges.
+  banned_ipv4_prefix_size: 24
+  banned_ipv6_prefix_size: 128
+
+api_url: http://127.0.0.1:8080/
+api_key: ${CROWDSEC_BOUNCER_API_KEY}
+# Generate key: cscli bouncers add pf-bouncer
+# Store the key in Vault (aegis/crowdsec/bouncer) and inject at runtime.
+insecure_skip_verify: false

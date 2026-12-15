@@ -1,7 +1,14 @@
 # Build artifacts
-output/*.iso
+output/
 build/
 workspace/
+src/piexed-fw/target/
+src/aegis-core/target/
+src/aegis-behavior/target/
+*/target/
+.terraform/
+*.tfstate
+*.tfstate.*
 
 # OS specific
 .DS_Store
@@ -17,3 +24,10 @@ Thumbs.db
 *.swp
 *.swo
 *~
+# Rust build artifacts
+*/target/
+target/
+# compiled binaries
+*.exe
+piexed-fw-ctl
+aegis-crypt

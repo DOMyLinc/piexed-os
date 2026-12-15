@@ -1,0 +1,15 @@
+# AEGIS-OS — Ansible site playbook
+# Runs base, deploy, harden, update, and audit roles on every host.
+# Usage: ansible-playbook -i inventory.ini site.yml --limit server
+#        ansible-playbook -i inventory.ini site.yml --limit pi
+---
+- name: AEGIS-OS baseline + deploy + harden + update + audit
+  hosts: all
+  become: true
+  gather_facts: true
+  roles:
+    - aegis_base
+    - aegis_deploy
+    - aegis_harden
+    - aegis_update
+    - aegis_audit

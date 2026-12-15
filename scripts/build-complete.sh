@@ -1,5 +1,9 @@
 #!/bin/bash
 #
+# LEGACY: This Ubuntu/debootstrap builder is not part of AEGIS-OS v5.
+# AEGIS-OS is FreeBSD-based. Do not use this script to build the shipped OS.
+# Use `make aegis-server` and see docs/BUILD.md.
+#
 # Piẻxed OS - COMPLETE Build Script (Zero Bugs)
 # Professional macOS-like OS for Low-End PCs
 # Includes: WiFi, Bluetooth, Gaming, App Store, All Drivers

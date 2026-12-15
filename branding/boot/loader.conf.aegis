@@ -1,0 +1,20 @@
+# Piexed AEGIS OS 9.1.0 -- loader settings
+# Installed as /boot/loader.conf.d/90-aegis.conf.
+# Remove this file to return to the stock FreeBSD menu.
+
+autoboot_delay="3"
+menu_timeout_command="boot"
+loader_menu_title="Piexed AEGIS OS 9.1.0"
+loader_menu_title_align="center"
+loader_menu_frame="double"
+loader_menu_x="6"
+loader_menu_y="13"
+loader_brand="none"
+loader_logo="none"
+aegis_boot_anim="YES"
+boot_mute="YES"
+
+# Static fallback splash. The loader animation is in /boot/lua/local.lua.
+splash_bmp_load="YES"
+bitmap_load="YES"
+bitmap_name="/boot/splash.bmp"

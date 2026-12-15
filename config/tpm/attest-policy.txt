@@ -1,0 +1,29 @@
+# AEGIS-OS — TPM 2.0 measured-boot policy (AEGIS Attest)
+# FreeBSD: /dev/tpm0 via tpm2-tools (or hardware-key sealed secret).
+# Pi profile: OTP + U-Boot verified boot replaces the TPM role.
+#
+# PCRs compared at every boot and on remote attestation:
+#   PCR 0: firmware (BIOS/UEFI)
+#   PCR 1: firmware configuration
+#   PCR 2: option ROMs / bootloader
+#   PCR 4: boot manager / kernel image
+#   PCR 7: Secure Boot policy
+#
+# Reference values are signed at install time:
+#   tpm2_pcrread sha256:0,1,2,4,7 > /var/db/aegis/pcr.reference
+#   sha256 /var/db/aegis/pcr.reference > /var/db/aegis/pcr.reference.hash
+#   Sign hash with release key -> /var/db/aegis/pcr.reference.sig
+#
+# On boot (aegis-core attest-check):
+#   mismatch -> secrets locked (GELI keys not released) + safe mode + alert
+#   no TPM and not Pi -> boot blocked when policy is enforce
+#
+# Sealed secret example:
+#   tpm2_createprimary -C o -G ecc -c primary.ctx
+#   tpm2_create -C primary.ctx -G aes256cfb -u key.pub -r key.priv \
+#       -L "sha256:0,1,2,4,7" -p "pcr:sha256:0,1,2,4,7"
+#   tpm2_load -C primary.ctx -u key.pub -r key.priv -c key.ctx
+#   tpm2_unseal -c key.ctx -p "pcr:sha256:0,1,2,4,7"
+#
+# Honest limit: a firmware implant below the TPM measurement root can lie.
+# TPM attestation detects many tampering cases, not all.

@@ -1,0 +1,9 @@
+---
+# AEGIS-OS harden role defaults
+aegis_fido2_required: true
+aegis_secure_boot: true
+aegis_bios_password_set: false
+aegis_tpm_enforce: "{{ aegis_profile != 'pi' }}"
+aegis_disable_root_ssh: true
+aegis_ssh_key_only: true
+aegis_jail_rctl: true

@@ -1,0 +1,8 @@
+---
+# AEGIS-OS audit role defaults
+aegis_audit_export_dir: "/var/db/aegis/audit-export"
+aegis_worm_target: ""
+aegis_breakglass_approvers: 2
+aegis_canary_targets:
+  - /etc/canary-admin
+  - /var/db/aegis/canary-root

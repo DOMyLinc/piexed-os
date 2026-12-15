@@ -1,0 +1,32 @@
+---
+- name: Reload pf
+  ansible.builtin.command: pfctl -f /etc/pf.conf
+  changed_when: true
+
+- name: Reload jails
+  ansible.builtin.service:
+    name: jail
+    state: reloaded
+
+- name: Restart wazuh-agent
+  ansible.builtin.command: /usr/local/bin/wazuh-control restart
+  changed_when: true
+
+- name: Restart wazuh-manager
+  ansible.builtin.command: /var/ossec/bin/wazuh-control restart
+  changed_when: true
+
+- name: Restart crowdsec
+  ansible.builtin.service:
+    name: crowdsec
+    state: restarted
+
+- name: Restart suricata
+  ansible.builtin.service:
+    name: suricata
+    state: restarted
+
+- name: Restart fail2ban
+  ansible.builtin.service:
+    name: fail2ban
+    state: restarted

@@ -1,0 +1,24 @@
+[package]
+name = "aegis-behavior"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+description = "AEGIS-OS behavioral engine: consumes dtrace + OpenBSM + audit events (FreeBSD Falco-equivalent)"
+repository = "https://github.com/DOMyLinc/piexed-os"
+
+[[bin]]
+name = "aegis-behavior"
+path = "src/main.rs"
+
+[lib]
+name = "aegis_behavior"
+path = "src/lib.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

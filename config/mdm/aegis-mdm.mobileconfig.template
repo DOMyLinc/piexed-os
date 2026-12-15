@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- AEGIS-OS MDM profile template: Wi-Fi + VPN + WebAuthn + hardening.
+     Fill in __SSID__, __VPN_PAYLOAD__, certificate UUIDs before upload.
+     Works with MicroMDM / NanoMDM (iOS/iPadOS) and Android Enterprise (DPC). -->
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+    <dict>
+      <key>PayloadType</key><string>com.apple.wifi.managed</string>
+      <key>PayloadIdentifier</key><string>local.aegis.wifi</string>
+      <key>PayloadUUID</key><string>8F7F0B7E-1111-4A10-9A11-AEGIS0000001</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>PayloadDisplayName</key><string>AEGIS Corp Wi-Fi</string>
+      <key>SSID_STR</key><string>__SSID__</string>
+      <key>AutoJoin</key><true/>
+      <key>EncryptionType</key><string>WPA2</string>
+      <key>EAPClientConfiguration</key>
+      <dict>
+        <key>AcceptEAPTypes</key><array><integer>13</integer></array>
+        <key>UserCertificatePayloadUUID</key><string>8F7F0B7E-2222-4A10-9A11-AEGIS0000002</string>
+        <key>TLSTrustedServerNames</key><array><string>radius.aegis.example</string></array>
+      </dict>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>com.apple.vpn.managed</string>
+      <key>PayloadIdentifier</key><string>local.aegis.vpn</string>
+      <key>PayloadUUID</key><string>8F7F0B7E-3333-4A10-9A11-AEGIS0000003</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>PayloadDisplayName</key><string>AEGIS WireGuard VPN</string>
+      <key>VPNType</key><string>VPN</string>
+      <key>VendorConfig</key>
+      <dict>
+        <key>__VPN_PAYLOAD__</key><string>replace-with-wireguard-profile</string>
+      </dict>
+      <key>OnDemandEnabled</key><true/>
+    </dict>
+    <dict>
+      <key>PayloadType</key><string>com.apple.security.macOS</string>
+      <key>PayloadIdentifier</key><string>local.aegis.hardening</string>
+      <key>PayloadUUID</key><string>8F7F0B7E-4444-4A10-9A11-AEGIS0000004</string>
+      <key>PayloadVersion</key><integer>1</integer>
+      <key>PayloadDisplayName</key><string>AEGIS Hardening</string>
+      <key>allowCamera</key><false/>
+      <key>allowScreenShot</key><true/>
+      <key>forceEncryptedBackup</key><true/>
+      <key>requireAlphanumeric</key><true/>
+    </dict>
+  </array>
+  <key>PayloadDisplayName</key><string>AEGIS MDM Profile</string>
+  <key>PayloadIdentifier</key><string>local.aegis.mdm.profile</string>
+  <key>PayloadOrganization</key><string>Piexed Inc</string>
+  <key>PayloadType</key><string>Configuration</string>
+  <key>PayloadUUID</key><string>8F7F0B7E-5555-4A10-9A11-AEGIS0000005</string>
+  <key>PayloadVersion</key><integer>1</integer>
+  <key>PayloadRemovalDisallowed</key><true/>
+</dict>
+</plist>

@@ -1,0 +1,33 @@
+# AEGIS-OS — pf ruleset: AEGIS-Desktop profile
+# Workstation: no listening services. Outbound is allowed, blocked only
+# by GeoIP/CrowdSec tables. Optional local web dev ports are on loopback.
+
+set skip on lo0
+set block-policy drop
+set loginterface egress
+set limit states 200000
+set limit src-nodes 40000
+set syncookies always
+
+scrub in all fragment reassemble
+scrub out all random-id max-mss 1440
+
+table <bruteforce> persist
+table <tarpit> persist
+table <geo_block> persist file "/etc/pf.geoip.block"
+table <crowdsec_banned> persist file "/var/db/crowdsec/pf_bouncer.txt"
+
+block in quick from <geo_block>
+block in quick from <crowdsec_banned>
+
+block all
+
+# Outbound: normal desktop traffic (web, mail, video, package mirrors, VPN).
+pass out quick proto udp from any to any port { 53, 67, 123, 443, 51820 } keep state
+pass out quick proto tcp from any to any port { 22, 53, 80, 443, 587, 993, 5228 } keep state
+pass out quick proto icmp all keep state
+
+# Inbound: nothing. Remote assistance must use outbound tunnel (WireGuard/CF).
+# Loopback dev servers are allowed by "set skip on lo0".
+# A user can open a single port with a CONTROLLED override (Yellow tier):
+#   pass in quick proto tcp from 192.168.1.0/24 to (egress) port 8080 keep state

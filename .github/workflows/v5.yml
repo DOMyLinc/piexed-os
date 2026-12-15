@@ -1,0 +1,165 @@
+# Piexed AEGIS OS 9.1.0 — build, install media and release CI
+# Gates: config/script checks, Rust tests, behavioral replay, per-profile
+# FreeBSD image builds, cloud bundles and management packs. Tag pushes attach
+# every artifact to a GitHub Release. Signed releases use cosign when set.
+name: Piexed AEGIS OS 9.1.0 — Build + Release
+
+on:
+  push:
+    branches: [main, master, "freebuff/**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Config + Rust + behavioral gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Build + test daemons
+        run: |
+          for c in piexed-fw aegis-core aegis-crypt aegis-behavior; do
+            echo "== $c =="
+            (cd "src/$c" && cargo test --release --locked 2>/dev/null || cargo test --release)
+          done
+      - name: Behavioral engine sample replay
+        run: |
+          set +e
+          ./src/aegis-behavior/target/release/aegis-behavior replay tests/behavior-events.log > /tmp/b.out 2>&1
+          rc=$?
+          cat /tmp/b.out
+          grep -q "alerts=6" /tmp/b.out && [ "$rc" -eq 2 ]
+      - name: Installer UI + boot asset checks
+        run: |
+          mkdir -p build
+          python3 scripts/check-installer-ui.py
+          python3 scripts/gen-splash-bmp.py build/splash-check.bmp
+          python3 -c "import struct; b=open('build/splash-check.bmp','rb').read(30); assert b[:2]==b'BM'; w,h=struct.unpack('<ii',b[18:26]); assert (w,h)==(640,400), (w,h); assert struct.unpack('<H',b[28:30])[0]==8"
+          sh -n installer/aegis-installer.sh installer/install.sh installer/piexed-installer.sh
+      - name: v5 deliverables + config checks
+        run: sh scripts/aegis-v5-verify.sh
+      - name: Cloud and Docker honesty checks
+        run: sh scripts/cloud-check.sh
+      - name: Firmware/U-Boot build gate (ARM64) — compile only
+        run: sh scripts/aegis-profile-setup.sh --check pi
+
+  profile-build:
+    name: Build ${{ matrix.profile }} image
+    needs: verify
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [pi, desktop, server, enterprise]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build inside FreeBSD VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          prepare: |
+            pkg install -y git bash python3 rust poudriere
+          run: |
+            cd "$GITHUB_WORKSPACE"
+            sh scripts/build-profile.sh "${{ matrix.profile }}" 9.1.0
+      - name: Collect build evidence
+        run: |
+          echo "profile=${{ matrix.profile }} built=$(date -u +%FT%TZ)" > "output/evidence-${{ matrix.profile }}.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aegis-image-${{ matrix.profile }}
+          path: |
+            output/*.iso
+            output/*.img
+            output/*.sha256
+            output/*.sig
+            output/sbom-*.json
+            output/evidence-${{ matrix.profile }}.txt
+          if-no-files-found: error
+
+  cloud-bundle:
+    name: Build cloud bundle
+    needs: verify
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Rust + cloud bundle on FreeBSD
+        uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          prepare: |
+            pkg install -y git bash python3 rust
+          run: |
+            cd "$GITHUB_WORKSPACE"
+            make build-rust
+            sh scripts/cloud-bundle.sh server 9.1.0
+            sh scripts/cloud-bundle.sh enterprise 9.1.0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aegis-cloud-bundle
+          path: |
+            output/aegis-cloud-*.tar.gz
+            output/aegis-cloud-*.sha256
+          if-no-files-found: error
+
+  packs:
+    name: Build installer, MDM and Cloudflare packs
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack installer and boot experience
+        run: |
+          mkdir -p output
+          tar -czf output/aegis-installer-9.1.0.tar.gz \
+            installer docs/INSTALLER.md branding/boot
+      - name: Pack Android MDM (no Android OS image)
+        run: |
+          tar -czf output/aegis-android-mdm-9.1.0.tar.gz \
+            config/mdm docs/MDM.md docs/LINUXULATOR.md
+      - name: Pack Cloudflare deployment (no OS image)
+        run: |
+          tar -czf output/aegis-cloudflare-9.1.0.tar.gz \
+            config/cloudflare docs/CLOUDFLARE.md scripts/cloudflare-setup.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aegis-packs
+          path: output/*.tar.gz
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [profile-build, cloud-bundle, packs]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Show release contents
+        run: find release -maxdepth 2 -type f -printf '%P  %s bytes\n' | sort
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            release/*.iso
+            release/*.img
+            release/*.tar.gz
+            release/*.sha256
+            release/*.sig
+            release/sbom-*.json

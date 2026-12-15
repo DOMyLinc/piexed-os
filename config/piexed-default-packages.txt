@@ -1,0 +1,140 @@
+# Piexed OS 9.0.1 "Pi" — default package manifest
+# Base: FreeBSD 14-STABLE. Installed by piexed-pkg on first boot.
+# Profile: desktop (default). Server and mobile profiles trim this list.
+
+# ---- Core system ----
+freebsd-base
+sudo
+bash
+zsh
+tmux
+vim
+nano
+htop
+fastfetch
+git
+curl
+wget
+rsync
+openssh
+openssl
+
+# ---- Languages (out of the box) ----
+rust
+go
+python3
+ruby
+php83
+perl5
+node20
+openjdk21
+gcc
+g++
+clang
+make
+cmake
+ninja
+meson
+
+# ---- Development tools ----
+vscode
+# Docker/Podman are not native on FreeBSD. Use a Linux bhyve guest.
+git-lfs
+gh
+sqlite3
+postgresql16-server
+redis
+
+# ---- Local server stack (replaces XAMPP) ----
+apache24
+mysql80-server
+php83-mysqli
+php83-pdo_mysql
+php83-curl
+php83-gd
+php83-mbstring
+php83-zip
+phpmyadmin
+nginx
+
+# ---- Desktop environment ----
+xorg
+xfce
+lightdm
+firefox
+thunderbird
+vlc
+gimp
+libreoffice
+thunar
+picom
+
+# ---- Network / admin tools ----
+nmap
+masscan
+tcpdump
+wireshark
+tshark
+netcat
+socat
+mtr
+iperf3
+
+# ---- Cyber suite (piexed-cyber profile, off by default) ----
+# metasploit-framework
+# sqlmap
+# hashcat
+# john
+# aircrack-ng
+# radare2
+# ghidra
+
+# ---- Security / hardening ----
+pf
+sudo
+geli (base)
+
+# ---- Piexed tools ----
+piexed-fw
+piexed-id
+piexed-pkg
+piexed-netmon
+piexed-hunt
+piexed-shell
+piexed-settings
+piexed-ai
+piexed-terminal
+piexed-update
+piexed-kpatch
+piexed-cmd
+piexed-compat
+# ---- Extra utilities (native FreeBSD packages only; check pkg before install) ----
+
+# Networking
+curl wget rsync scp sftp ftp telnet nmap masscan tcpdump wireshark tshark netcat socat mtr iperf3 traceroute dig nslookup whois
+# System utilities
+htop btop glances duf dust procs bat exa fd ripgrep fzf zoxide tmux screen byobu
+# Archives
+zip unzip p7zip-full tar gzip bzip2 xz zstd unrar
+# Editors
+vim neovim emacs nano
+# Dev languages already listed; add more
+lua julia scala kotlin swift zig nim crystal dart flutter
+# Databases
+mariadb mongodb redis sqlite postgresql mysql
+# Web servers
+apache24 nginx caddy lighttpd
+# Virtualization
+qemu virtualbox vagrant bhyve
+# Gaming
+steam wine lutris gamemode mangohud
+# Multimedia
+ffmpeg vlc mpv obs-studio audacity gimp inkscape blender
+# Office
+libreoffice thunderbird firefox chromium
+# Industrial / IoT
+mosquitto nodered influxdb grafana
+# Security
+openssl openssh gnupg fail2ban pf
+# Compatibility
+wine winetricks mono dotnet

@@ -1,5 +1,8 @@
 #!/bin/bash
 #
+# LEGACY: This APT package list is for the old Ubuntu concept, not AEGIS-OS v5.
+# AEGIS-OS uses FreeBSD pkg/ports. Do not run this on AEGIS-OS.
+#
 # Piẻxed OS - Development & Music Production Suite
 # For Software Engineers, Hackers & Music Producers
 #

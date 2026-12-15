@@ -1,0 +1,5 @@
+# Example GeoIP block table (load MaxMind country CIDRs here).
+# Generate with: scripts/geoip-update.sh (MaxMind GeoLite2 CSV -> CIDR list)
+# Keep this file non-empty so pfctl -f works on a fresh install.
+198.51.100.0/24
+203.0.113.0/24

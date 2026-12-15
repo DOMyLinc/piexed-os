@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a14">
+<title>AEGIS-OS - Desktop</title>
+<style>
+  :root {--red:#e63946;--red-soft:#ff8fa3;--red-deep:#9d0208;--teal:#2a9d8f;--ink:#050509;--panel:rgba(22,24,34,0.62);--panel2:rgba(30,32,46,0.78);--text:#f5f6fa;--muted:#9aa0b4;--line:rgba(255,255,255,0.10);--accent:#0a84ff;--green:#30d158;--orange:#ff9f0a;--pink:#ff375f;--yellow:#ffd60a;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;--ease:cubic-bezier(0.22,0.9,0.2,1);}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--sans);color:var(--text);background:var(--ink);overflow:hidden;user-select:none;-webkit-font-smoothing:antialiased}
+  .wall{position:fixed;inset:0;z-index:0;overflow:hidden}
+  .wall .g1{position:absolute;inset:-20%;background:radial-gradient(45% 50% at 20% 30%,rgba(230,57,70,0.55),transparent 60%),radial-gradient(40% 45% at 80% 70%,rgba(42,157,143,0.4),transparent 62%),radial-gradient(35% 40% at 50% 95%,rgba(157,2,8,0.4),transparent 65%);filter:blur(40px) saturate(130%);animation:drift 28s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translate(-3%,-2%) scale(1)}to{transform:translate(4%,3%) scale(1.08)}}
+  .wall .noise{position:absolute;inset:0;opacity:.06;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+  .menubar{position:fixed;top:0;left:0;right:0;height:26px;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:13px;font-weight:500;background:rgba(18,20,28,0.55);backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);border-bottom:1px solid var(--line)}
+  .menubar .left,.menubar .right{display:flex;align-items:center;gap:18px}
+  .menubar .apple{font-size:16px;cursor:pointer}
+  .menubar .appname{font-weight:700}
+  .menubar .menu{color:var(--muted);cursor:pointer;transition:color .15s}
+  .menubar .menu:hover{color:var(--text)}
+  .menubar .clock{font-variant-numeric:tabular-nums}
+  .menubar .status{display:flex;gap:12px;color:var(--muted);font-size:12px;align-items:center}
+  .menubar .status span{cursor:pointer}
+  .desktop{position:fixed;inset:26px 0 96px 0;z-index:10;padding:28px 20px;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;gap:22px}
+  .dicon{width:92px;text-align:center;cursor:pointer;padding:8px 6px;border-radius:12px;transition:background .15s,transform .15s}
+  .dicon:hover{background:rgba(255,255,255,0.10);transform:scale(1.04)}
+  .dicon .pic{width:64px;height:64px;margin:0 auto 6px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.15)}
+  .dicon .lbl{font-size:12px;text-shadow:0 1px 4px #000}
+  .dock-wrap{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:900}
+  .dock{display:flex;align-items:flex-end;gap:4px;padding:6px 10px 8px;background:var(--panel);backdrop-filter:blur(40px) saturate(180%);-webkit-backdrop-filter:blur(40px) saturate(180%);border:1px solid var(--line);border-radius:24px;box-shadow:0 18px 50px rgba(0,0,0,0.5)}
+  .dock-item{width:52px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;cursor:pointer;font-size:26px;background:linear-gradient(135deg,rgba(255,255,255,0.14),rgba(255,255,255,0.04));border:1px solid rgba(255,255,255,0.08);transition:transform .18s var(--ease),background .18s;transform-origin:bottom center;position:relative}
+  .ai-orb{display:inline-block;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#5ac8fa,#0a84ff 60%,#003a8c);box-shadow:0 0 12px rgba(10,132,255,0.6),inset 0 0 6px rgba(255,255,255,0.4);position:relative;vertical-align:middle}
+  .ai-orb::after{content:'';position:absolute;top:6px;left:7px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.9}
+  .dock-item:hover{transform:scale(1.42) translateY(-12px)}
+  .dock-item.running::after{content:"";position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--text);box-shadow:0 0 6px var(--text)}
+  .dock-tip{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.85);color:#fff;font-size:11px;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s;backdrop-filter:blur(10px)}
+  .dock-item:hover .dock-tip{opacity:1}
+  .dock-sep{width:1px;height:40px;background:var(--line);margin:0 4px;align-self:center}
+  .win{position:absolute;z-index:100;min-width:340px;min-height:240px;background:var(--panel2);backdrop-filter:blur(40px) saturate(160%);-webkit-backdrop-filter:blur(40px) saturate(160%);border:1px solid var(--line);border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,0.6),inset 0 1px 0 rgba(255,255,255,0.06);display:flex;flex-direction:column;overflow:hidden;animation:winIn .24s var(--ease)}
+  @keyframes winIn{from{opacity:0;transform:scale(0.94) translateY(12px)}to{opacity:1;transform:none}}
+  .win.minimized{display:none}
+  .win.maximized{inset:26px 0 96px 0!important;width:auto!important;height:auto!important;border-radius:0}
+  .win .titlebar{height:36px;display:flex;align-items:center;padding:0 12px;gap:8px;background:rgba(255,255,255,0.04);border-bottom:1px solid var(--line);cursor:move}
+  .win .controls{display:flex;gap:8px}
+  .win .ctrl{width:13px;height:13px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;color:transparent;transition:filter .15s}
+  .win .ctrl:hover{color:#000;filter:brightness(0.85)}
+  .win .ctrl.close{background:#ff5f57}
+  .win .ctrl.min{background:#febc2e}
+  .win .ctrl.max{background:#28c840}
+  .win .title{flex:1;text-align:center;font-size:13px;font-weight:600}
+  .win .body{flex:1;overflow:auto}
+  .app-finder{display:flex;height:100%}
+  .finder-side{width:180px;background:rgba(0,0,0,0.3);padding:10px 6px;border-right:1px solid var(--line)}
+  .finder-side .sec{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;padding:10px 10px 4px}
+  .finder-item{padding:6px 10px;border-radius:7px;font-size:13px;cursor:pointer;display:flex;gap:8px;align-items:center;transition:background .12s}
+  .finder-item:hover{background:rgba(255,255,255,0.08)}
+  .finder-item.active{background:rgba(10,132,255,0.35)}
+  .finder-main{flex:1;padding:16px}
+  .finder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px}
+  .finder-card{text-align:center;padding:12px 6px;border-radius:10px;cursor:pointer;transition:background .12s}
+  .finder-card:hover{background:rgba(255,255,255,0.08)}
+  .finder-card .ic{font-size:38px}
+  .finder-card .nm{font-size:11px;margin-top:6px}
+  .terminal{background:#0a0a12;color:#c9d1e0;font-family:var(--mono);font-size:13px;padding:14px;height:100%;overflow:auto}
+  .terminal .line{margin:2px 0;white-space:pre-wrap}
+  .terminal .prompt{color:var(--teal)}
+  .terminal .cmd{color:#fff}
+  .terminal .out{color:#9aa0b4}
+  .terminal .ok{color:var(--green)}
+  .terminal .err{color:#ff5f57}
+  .terminal input{background:transparent;border:none;color:#fff;font:inherit;outline:none;width:75%}
+  .store{display:flex;height:100%}
+  .store-side{width:200px;background:rgba(0,0,0,0.3);padding:10px 6px;border-right:1px solid var(--line)}
+  .store-cat{padding:8px 12px;border-radius:7px;font-size:13px;cursor:pointer;display:flex;gap:8px;align-items:center;transition:background .12s}
+  .store-cat:hover{background:rgba(255,255,255,0.08)}
+  .store-cat.active{background:var(--red);color:#fff}
+  .store-main{flex:1;padding:16px;overflow:auto}
+  .store-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+  .store-app{background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:transform .15s,box-shadow .15s}
+  .store-app:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,0.4)}
+  .store-app .ic{height:88px;display:flex;align-items:center;justify-content:center;font-size:40px}
+  .store-app .info{padding:12px}
+  .store-app .nm{font-weight:600;font-size:13px}
+  .store-app .dev{font-size:11px;color:var(--muted);margin:2px 0 10px}
+  .store-app .btn{width:100%;padding:7px;border:none;border-radius:9px;background:var(--red);color:#fff;font-weight:600;cursor:pointer;font-size:12px;transition:background .15s}
+  .store-app .btn.installed{background:var(--teal)}
+  .settings{display:flex;height:100%}
+  .settings-side{width:200px;background:rgba(0,0,0,0.3);padding:10px 6px;border-right:1px solid var(--line);overflow:auto}
+  .settings-item{padding:8px 12px;border-radius:7px;font-size:13px;cursor:pointer;display:flex;gap:8px;align-items:center;transition:background .12s}
+  .settings-item:hover{background:rgba(255,255,255,0.08)}
+  .settings-item.active{background:rgba(10,132,255,0.3)}
+  .settings-main{flex:1;padding:20px;overflow:auto}
+  .settings-main h3{margin-bottom:14px;font-size:18px}
+  .settings-main h4{margin:16px 0 8px;font-size:14px;color:var(--muted)}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .row .lbl{font-size:13px}
+  .row .val{font-size:13px;color:var(--muted)}
+  .toggle{width:44px;height:24px;border-radius:12px;background:rgba(255,255,255,0.15);position:relative;cursor:pointer;transition:background .2s}
+  .toggle.on{background:var(--green)}
+  .toggle::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 4px rgba(0,0,0,0.3)}
+  .toggle.on::after{left:22px}
+  .slider{width:160px}
+  .monitor{padding:20px}
+  .monitor .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+  .monitor .card{background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .monitor .card .v{font-size:30px;font-weight:700}
+  .monitor .card .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+  .monitor .graph{height:140px;background:rgba(0,0,0,0.35);border-radius:12px;position:relative;overflow:hidden}
+  .monitor .bar{position:absolute;bottom:0;width:7px;background:linear-gradient(180deg,var(--red),var(--teal));border-radius:4px 4px 0 0;transition:height .4s}
+  .about{padding:28px;text-align:center}
+  .about .logo{width:100px;height:100px;margin:0 auto 16px}
+  .about h2{margin-bottom:4px;font-size:22px}
+  .about .ver{color:var(--muted);font-size:13px;margin-bottom:20px}
+  .about .info{max-width:380px;margin:0 auto;font-size:13px}
+  .about .info div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+  .browser{display:flex;flex-direction:column;height:100%}
+  .browser .toolbar{padding:8px 12px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center;background:rgba(0,0,0,0.2)}
+  .browser .toolbar button{background:rgba(255,255,255,0.08);border:none;color:var(--text);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:12px}
+  .browser .url{flex:1;background:rgba(0,0,0,0.3);border:1px solid var(--line);color:#fff;padding:6px 12px;border-radius:8px;font-size:13px;outline:none}
+  .browser .content{flex:1;padding:28px;overflow:auto}
+  .browser .content h2{margin-bottom:8px}
+  .browser .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .browser .card{background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center;cursor:pointer;transition:transform .15s}
+  .browser .card:hover{transform:translateY(-3px)}
+  .notes{padding:0;height:100%;display:flex}
+  .notes .side{width:180px;background:rgba(0,0,0,0.3);padding:10px 6px;border-right:1px solid var(--line)}
+  .notes .side .item{padding:8px 12px;border-radius:7px;font-size:13px;cursor:pointer}
+  .notes .side .item:hover{background:rgba(255,255,255,0.08)}
+  .notes .side .item.active{background:rgba(255,214,10,0.25)}
+  .notes .main{flex:1;padding:20px}
+  .notes .main textarea{width:100%;height:100%;background:transparent;border:none;color:var(--text);font:15px/1.6 var(--sans);outline:none;resize:none}
+  .music{padding:20px;display:flex;flex-direction:column;gap:16px}
+  .music .art{width:180px;height:180px;border-radius:16px;background:linear-gradient(135deg,var(--red),var(--teal));margin:0 auto;box-shadow:0 20px 50px rgba(0,0,0,0.5)}
+  .music .track{text-align:center}
+  .music .track .t{font-size:18px;font-weight:600}
+  .music .track .a{color:var(--muted);font-size:13px;margin-top:2px}
+  .music .controls{display:flex;justify-content:center;gap:20px;font-size:22px}
+  .music .controls span{cursor:pointer}
+  .ai{display:flex;flex-direction:column;height:100%}
+  .ai .msgs{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .ai .msg{max-width:80%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5}
+  .ai .msg.user{align-self:flex-end;background:var(--accent);color:#fff}
+  .ai .msg.ai{align-self:flex-start;background:rgba(255,255,255,0.08)}
+  .ai .inputbar{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px}
+  .ai .inputbar input{flex:1;background:rgba(0,0,0,0.3);border:1px solid var(--line);color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;outline:none}
+  .ai .inputbar button{background:var(--accent);border:none;color:#fff;padding:10px 16px;border-radius:10px;cursor:pointer;font-weight:600}
+  .update{padding:20px}
+  .update .status{background:rgba(255,255,255,0.05);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+  .update .status .v{font-size:18px;font-weight:600}
+  .update .status .d{color:var(--muted);font-size:12px;margin-top:4px}
+  .update .btn{background:var(--accent);border:none;color:#fff;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600}
+  .launchpad{padding:24px;display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:18px}
+  .launchpad .item{text-align:center;cursor:pointer;padding:10px;border-radius:12px;transition:background .12s}
+  .launchpad .item:hover{background:rgba(255,255,255,0.08)}
+  .launchpad .item .ic{font-size:40px}
+  .launchpad .item .nm{font-size:11px;margin-top:6px}
+  .spotlight{position:fixed;top:18%;left:50%;transform:translateX(-50%);width:min(640px,90vw);z-index:4000;display:none}
+  .spotlight.show{display:block;animation:winIn .2s var(--ease)}
+  .spotlight .box{background:rgba(30,32,46,0.85);backdrop-filter:blur(40px);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,0.7)}
+  .spotlight input{width:100%;padding:16px 20px;background:transparent;border:none;color:#fff;font-size:20px;outline:none;border-bottom:1px solid var(--line)}
+  .spotlight .res{max-height:320px;overflow:auto;padding:6px}
+  .spotlight .r{padding:10px 14px;border-radius:9px;cursor:pointer;display:flex;gap:12px;align-items:center}
+  .spotlight .r:hover{background:rgba(255,255,255,0.08)}
+  .spotlight .r .ic{font-size:20px}
+  .cc{position:fixed;top:32px;right:12px;width:320px;z-index:3500;display:none}
+  .cc.show{display:block;animation:winIn .2s var(--ease)}
+  .cc .box{background:rgba(30,32,46,0.85);backdrop-filter:blur(40px);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,0.6)}
+  .cc .tile{background:rgba(255,255,255,0.08);border-radius:14px;padding:12px;margin-bottom:10px}
+  .cc .row{display:flex;justify-content:space-between;align-items:center}
+  .cc .sl{width:100%;margin-top:8px}
+  .nc{position:fixed;top:32px;right:12px;width:360px;z-index:3600;display:none}
+  .nc.show{display:block;animation:winIn .2s var(--ease)}
+  .nc .box{background:rgba(30,32,46,0.85);backdrop-filter:blur(40px);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 30px 80px rgba(0,0,0,0.6)}
+  .nc .card{background:rgba(255,255,255,0.06);border-radius:12px;padding:12px;margin-bottom:8px}
+  .nc .card .t{font-weight:600;font-size:13px}
+  .nc .card .b{color:var(--muted);font-size:12px;margin-top:2px}
+  .ctx{position:fixed;z-index:6000;background:rgba(28,30,42,0.92);backdrop-filter:blur(30px);border:1px solid var(--line);border-radius:12px;padding:4px 0;min-width:200px;box-shadow:0 20px 50px rgba(0,0,0,0.6);display:none}
+  .ctx .item{padding:7px 14px;font-size:13px;cursor:pointer;transition:background .12s}
+  .ctx .item:hover{background:rgba(10,132,255,0.35)}
+  .ctx .sep{height:1px;background:var(--line);margin:4px 0}
+  .lock{position:fixed;inset:0;z-index:9000;background:linear-gradient(180deg,#0a0a14,#1a1a2e);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .4s}
+  .lock.hide{opacity:0;pointer-events:none}
+  .lock .avatar{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--teal));margin-bottom:14px;display:flex;align-items:center;justify-content:center;font-size:40px;box-shadow:0 0 40px rgba(230,57,70,0.4)}
+  .lock .name{font-size:22px;font-weight:600;margin-bottom:18px}
+  .lock input{background:rgba(255,255,255,0.1);border:1px solid var(--line);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;outline:none;width:220px;text-align:center}
+  .lock .hint{color:var(--muted);font-size:12px;margin-top:10px}
+  .splash{position:fixed;inset:0;z-index:9500;background:#050509;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .7s var(--ease)}
+  .splash.hide{opacity:0;pointer-events:none}
+  .splash .mark{width:120px;height:120px;margin-bottom:24px;filter:drop-shadow(0 0 40px rgba(230,57,70,0.4));animation:markIn 1s var(--ease) both}
+  @keyframes markIn{from{opacity:0;transform:scale(0.9) translateY(10px)}to{opacity:1;transform:none}}
+  .splash .wm{font-size:48px;font-weight:700;letter-spacing:-.02em}
+  .splash .wm .os{font-family:var(--mono);font-size:14px;border:1px solid rgba(255,255,255,0.2);padding:4px 10px;border-radius:999px;margin-left:10px;vertical-align:middle}
+  .splash .tag{color:var(--muted);margin:10px 0 28px}
+  .splash .bar{width:320px;height:3px;background:rgba(255,255,255,0.09);border-radius:999px;overflow:hidden}
+  .splash .bar>div{height:100%;width:0%;background:linear-gradient(90deg,var(--red-deep),var(--red),var(--teal));transition:width .12s linear}
+  .splash .phase{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:10px;text-transform:uppercase;letter-spacing:.12em}
+  @media(max-width:720px){.dicon{width:78px}.win{min-width:88vw}.dock-item{width:44px;height:44px;font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wall"><div class="g1"></div><div class="noise"></div></div>
+
+<!-- lock screen -->
+<div class="lock" id="lock">
+  <div class="avatar">👤</div>
+  <div class="name">piexed</div>
+  <input id="lockInput" type="password" placeholder="Enter password" />
+  <div class="hint">Press Enter. (any password works in preview)</div>
+</div>
+
+<!-- splash -->
+<div class="splash" id="splash">
+  <div class="mark"><svg viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb3c0"/><stop offset="45%" stop-color="#e63946"/><stop offset="100%" stop-color="#2a9d8f"/></linearGradient></defs><path d="M60 12 103 36 103 84 60 108 17 84 17 36Z" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/><path d="M47 86 V34 H64 A17 17 0 0 1 64 68 H47" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <div class="wm">Piexed <span class="os">OS</span></div>
+  <div class="tag">Welcome. One system for every device.</div>
+  <div class="bar"><div id="sbar"></div></div>
+  <div class="phase" id="sphase">Starting kernel</div>
+</div>
+
+<!-- menu bar -->
+<div class="menubar">
+  <div class="left">
+    <span class="apple" id="appleMenu"></span>
+    <span class="appname" id="appname">Finder</span>
+    <span class="menu" data-m="file">File</span><span class="menu" data-m="edit">Edit</span><span class="menu" data-m="view">View</span><span class="menu" data-m="go">Go</span><span class="menu" data-m="window">Window</span><span class="menu" data-m="help">Help</span>
+  </div>
+  <div class="right">
+    <span class="status">
+      <span id="wifiBtn" title="Wi-Fi">📶</span>
+      <span id="batBtn" title="Battery">🔋</span>
+      <span id="ccBtn" title="Control Center">  ⚙  </span>
+      <span id="ncBtn" title="Notification Center">☰</span>
+      <span id="donateBtn" title="Donate / Contribute" style="cursor:pointer;">❤</span>
+      <span id="clock">--:--</span>
+    </span>
+  </div>
+</div>
+
+<!-- desktop icons -->
+<div class="desktop" id="desktop">
+  <div class="dicon" data-open="finder"><div class="pic" style="background:linear-gradient(135deg,#4a90d9,#2a6bb5)">📁</div><div class="lbl">Home</div></div>
+  <div class="dicon" data-open="finder"><div class="pic" style="background:linear-gradient(135deg,#2a9d8f,#1a7a6e)">📄</div><div class="lbl">Documents</div></div>
+  <div class="dicon" data-open="store"><div class="pic" style="background:linear-gradient(135deg,#e63946,#9d0208)">🛒</div><div class="lbl">AEGIS Store</div></div>
+  <div class="dicon" data-open="settings"><div class="pic" style="background:linear-gradient(135deg,#7b68ee,#5b48ce)">⚙️</div><div class="lbl">Settings</div></div>
+  <div class="dicon" data-open="shield"><div class="pic" style="background:linear-gradient(135deg,#1a7a3a,#0a4a22)">🛡️</div><div class="lbl">AEGIS Shield</div></div>
+  <div class="dicon" data-open="terminal"><div class="pic" style="background:linear-gradient(135deg,#333,#111)">⌨️</div><div class="lbl">Terminal</div></div>
+  <div class="dicon" data-open="monitor"><div class="pic" style="background:linear-gradient(135deg,#ffb800,#e0a000)">📊</div><div class="lbl">Monitor</div></div>
+  <div class="dicon" data-open="notes"><div class="pic" style="background:linear-gradient(135deg,#ffd60a,#ff9f0a)">📝</div><div class="lbl">Notes</div></div>
+  <div class="dicon" data-open="music"><div class="pic" style="background:linear-gradient(135deg,#ff375f,#bf5af2)">🎵</div><div class="lbl">Music</div></div>
+  <div class="dicon" data-open="ai"><div class="pic" style="background:linear-gradient(135deg,#0a84ff,#5ac8fa)"><span class="ai-orb"></span></div><div class="lbl">AEGIS AI</div></div>
+</div>
+
+<!-- dock -->
+<div class="dock-wrap">
+  <div class="dock" id="dock">
+    <div class="dock-item running" data-open="finder" data-tip="Finder">📁<span class="dock-tip">Finder</span></div>
+    <div class="dock-item" data-open="launchpad" data-tip="Launchpad">🚀<span class="dock-tip">Launchpad</span></div>
+    <div class="dock-item running" data-open="safari" data-tip="Safari">🧭<span class="dock-tip">Safari</span></div>
+    <div class="dock-item" data-open="notes" data-tip="Notes">📝<span class="dock-tip">Notes</span></div>
+    <div class="dock-item" data-open="music" data-tip="Music">🎵<span class="dock-tip">Music</span></div>
+    <div class="dock-item" data-open="terminal" data-tip="Terminal">⌨️<span class="dock-tip">Terminal</span></div>
+    <div class="dock-item" data-open="ai" data-tip="AEGIS AI"><span class="ai-orb"></span><span class="dock-tip">AEGIS AI</span></div>
+    <div class="dock-item" data-open="store" data-tip="AEGIS Store">🛒<span class="dock-tip">AEGIS Store</span></div>
+    <div class="dock-item" data-open="settings" data-tip="Settings">⚙️<span class="dock-tip">Settings</span></div>
+    <div class="dock-item" data-open="shield" data-tip="AEGIS Shield">🛡️<span class="dock-tip">AEGIS Shield</span></div>
+    <div class="dock-item" data-open="monitor" data-tip="Monitor">📊<span class="dock-tip">Monitor</span></div>
+    <div class="dock-sep"></div>
+    <div class="dock-item" data-open="trash" data-tip="Trash">🗑️<span class="dock-tip">Trash</span></div>
+  </div>
+</div>
+
+<!-- spotlight -->
+<div class="spotlight" id="spotlight">
+  <div class="box">
+    <input id="spotInput" placeholder="Spotlight Search" />
+    <div class="res" id="spotRes"></div>
+  </div>
+</div>
+
+<!-- control center -->
+<div class="cc" id="cc">
+  <div class="box">
+    <div class="tile"><div class="row"><span>Wi-Fi</span><span style="color:var(--green)" id="wifiState">On</span></div><div style="font-size:12px;color:var(--muted);margin-top:4px">AEGIS Network</div></div>
+    <div class="tile"><div class="row"><span>Bluetooth</span><span style="color:var(--green)">On</span></div></div>
+    <div class="tile"><div class="row"><span>Focus</span><span id="focusState">Off</span></div></div>
+    <div class="tile"><div class="row"><span>Display</span></div><input class="sl" type="range" min="20" max="100" value="80" id="dispSlider"></div>
+    <div class="tile"><div class="row"><span>Sound</span></div><input class="sl" type="range" min="0" max="100" value="60" id="soundSlider"></div>
+    <div class="tile"><div class="row"><span>Dark Mode</span><div class="toggle on" data-k="dark" id="ccDark"></div></div></div>
+  </div>
+</div>
+
+<!-- notification center -->
+<div class="nc" id="nc">
+  <div class="box">
+    <div style="font-weight:700;margin-bottom:10px;">Notification Center</div>
+    <div class="card"><div class="t">Piexed OS</div><div class="b">Welcome to AEGIS-OS. Privacy-first, no tracking.</div></div>
+    <div class="card"><div class="t">Security</div><div class="b">aegis-fw active: default deny, pf titanium grade.</div></div>
+    <div class="card"><div class="t">Updates</div><div class="b">All packages up to date.</div></div>
+    <div class="card"><div class="t">AEGIS AI</div><div class="b">Say "Hey Piexed" to start.</div></div>
+  </div>
+</div>
+
+<!-- context menu -->
+<div class="ctx" id="ctx">
+  <div class="item" data-a="newfolder">New Folder</div>
+  <div class="item" data-a="getinfo">Get Info</div>
+  <div class="sep"></div>
+  <div class="item" data-a="changebg">Change Wallpaper</div>
+  <div class="item" data-a="lock">Lock Screen</div>
+  <div class="item" data-a="about">About This Mac</div>
+</div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+let state=JSON.parse(localStorage.getItem('piexedState')||'{"dark":true,"telemetry":false,"autoUpdate":true,"autoPatch":true,"focus":false}');
+
+function tickClock(){const n=new Date();$('#clock').textContent=n.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+tickClock();setInterval(tickClock,10000);
+
+// splash
+const splashSteps=[{p:12,t:'Verifying kernel'},{p:28,t:'Unlocking encrypted volume'},{p:42,t:'Mounting system image'},{p:58,t:'Starting network policy'},{p:72,t:'Registering app runtimes'},{p:88,t:'Starting desktop shell'},{p:100,t:'Ready'}];
+let si=0;const sbar=$('#sbar'),sphase=$('#sphase');
+function splashTick(){if(si>=splashSteps.length){setTimeout(()=>{$('#splash').classList.add('hide');setTimeout(()=>$('#splash').remove(),800);},500);return;}const st=splashSteps[si++];sbar.style.width=st.p+'%';sphase.textContent=st.t;setTimeout(splashTick,500);}
+setTimeout(splashTick,700);
+
+// lock screen
+$('#lockInput').addEventListener('keydown',e=>{if(e.key==='Enter'){$('#lock').classList.add('hide');setTimeout(()=>$('#lock').remove(),500);}});
+
+// window manager
+let z=200;const windows={};
+function openApp(name){
+  if(windows[name]&&!windows[name].minimized){focus(windows[name]);return;}
+  if(windows[name]&&windows[name].minimized){windows[name].el.classList.remove('minimized');windows[name].minimized=false;focus(windows[name]);return;}
+  const el=buildWindow(name);document.body.appendChild(el);windows[name]={el,minimized:false,maximized:false};focus(windows[name]);markRunning(name,true);
+}
+function focus(w){w.el.style.zIndex=++z;$$('.win').forEach(x=>x.classList.remove('focused'));w.el.classList.add('focused');const titles={finder:'Finder',terminal:'Terminal',store:'AEGIS Store',settings:'Settings',monitor:'System Monitor',about:'About This Mac',browser:'Safari',notes:'Notes',music:'Music',trash:'Trash',launchpad:'Launchpad',ai:'AEGIS AI',update:'Software Update',cmd:'Command Palette',donate:'Donate & Contribute',shield:'AEGIS Shield'};$('#appname').textContent=titles[w.el.dataset.app]||'Finder';}
+function closeApp(name){if(windows[name]){windows[name].el.remove();delete windows[name];markRunning(name,false);}}
+function markRunning(name,on){$$(`.dock-item[data-open="${name}"]`).forEach(d=>d.classList.toggle('running',on));}
+
+const sizes={finder:'720x460',terminal:'620x400',store:'820x560',settings:'760x520',monitor:'640x440',about:'460x400',browser:'820x560',notes:'600x420',music:'420x520',trash:'520x360',launchpad:'920x620',ai:'520x600',update:'520x420',cmd:'560x440',donate:'560x520',shield:'900x620'};
+function buildWindow(name){
+  const el=document.createElement('div');el.className='win';el.dataset.app=name;
+  const titles={finder:'Finder',terminal:'Terminal',store:'AEGIS Store',settings:'Settings',monitor:'System Monitor',about:'About This Mac',browser:'Safari',notes:'Notes',music:'Music',trash:'Trash',launchpad:'Launchpad',ai:'AEGIS AI',update:'Software Update',cmd:'Command Palette',donate:'Donate & Contribute',shield:'AEGIS Shield'};
+  const [w,h]=sizes[name].split('x');el.style.width=w+'px';el.style.height=h+'px';
+  el.style.left=(60+Math.random()*80)+'px';el.style.top=(50+Math.random()*50)+'px';
+  el.innerHTML=`<div class="titlebar"><div class="controls"><div class="ctrl close"></div><div class="ctrl min"></div><div class="ctrl max"></div></div><div class="title">${titles[name]}</div><div style="width:44px"></div></div><div class="body">${contentFor(name)}</div>`;
+  const [c,m,x]=$$('.ctrl',el);
+  c.onclick=e=>{e.stopPropagation();closeApp(name);};
+  m.onclick=e=>{e.stopPropagation();el.classList.add('minimized');windows[name].minimized=true;};
+  x.onclick=e=>{e.stopPropagation();el.classList.toggle('maximized');windows[name].maximized=!windows[name].maximized;};
+  el.addEventListener('mousedown',()=>focus(windows[name]));
+  const tb=$('.titlebar',el);let dragging=false,ox=0,oy=0;
+  tb.addEventListener('mousedown',e=>{if(e.target.classList.contains('ctrl'))return;dragging=true;ox=e.clientX-el.offsetLeft;oy=e.clientY-el.offsetTop;focus(windows[name]);});
+  document.addEventListener('mousemove',e=>{if(dragging){el.style.left=(e.clientX-ox)+'px';el.style.top=(e.clientY-oy)+'px';}});
+  document.addEventListener('mouseup',()=>dragging=false);
+  setTimeout(()=>initApp(name,el),0);
+  return el;
+}
+
+function contentFor(name){
+  if(name==='finder') return `<div class="app-finder"><div class="finder-side"><div class="sec">Favorites</div><div class="finder-item active" data-p="home">🏠 Home</div><div class="finder-item" data-p="docs">📄 Documents</div><div class="finder-item" data-p="pics">🖼 Pictures</div><div class="finder-item" data-p="music">🎵 Music</div><div class="finder-item" data-p="dl">⬇ Downloads</div><div class="sec">Devices</div><div class="finder-item" data-p="hd">💻 Macintosh HD</div><div class="finder-item" data-p="store">📦 AEGIS Store</div></div><div class="finder-main"><div id="finderPath" style="font-size:12px;color:var(--muted);margin-bottom:10px;">Home</div><div class="finder-grid" id="finderGrid"></div></div></div>`;
+  if(name==='terminal') return `<div class="terminal" id="term"><div class="line"><span class="prompt">aegis@aegis-os ~ %</span> <span class="cmd">uname -a</span></div><div class="line out">FreeBSD piexed-os 14.0-STABLE piexed #1 amd64</div><div class="line"><span class="prompt">aegis@aegis-os ~ %</span> <span class="cmd">piexed-info</span></div><div class="line ok">AEGIS-OS · FreeBSD 14-STABLE · pf active · no telemetry</div><div class="line"><span class="prompt">aegis@aegis-os ~ %</span> <input class="tinput" placeholder="type a command..." /></div></div>`;
+  if(name==='store'){
+    const apps=[{n:'Firefox',d:'Mozilla',c:'#ff6b35',ic:'🌐'},{n:'LibreOffice',d:'Document Foundation',c:'#2a9d8f',ic:'📝'},{n:'VS Code',d:'Microsoft',c:'#7b68ee',ic:'💻'},{n:'VLC',d:'VideoLAN',c:'#ffb800',ic:'🎬'},{n:'GIMP',d:'GIMP Team',c:'#e63946',ic:'🎨'},{n:'Blender',d:'Blender Foundation',c:'#f5792a',ic:'🧊'},{n:'OBS Studio',d:'OBS Project',c:'#333',ic:'📹'},{n:'Thunderbird',d:'Mozilla',c:'#4a90d9',ic:'📧'},{n:'Rust',d:'Rust Foundation',c:'#ce422b',ic:'🦀'},{n:'Python',d:'PSF',c:'#3776ab',ic:'🐍'},{n:'Node.js',d:'OpenJS',c:'#339933',ic:'🟢'},{n:'Go',d:'Google',c:'#00add8',ic:'🐹'},{n:'Ruby',d:'Ruby Core',c:'#cc342d',ic:'💎'},{n:'PHP',d:'PHP Group',c:'#777bb4',ic:'🐘'},{n:'PostgreSQL',d:'PGDG',c:'#336791',ic:'🐘'},{n:'MySQL',d:'Oracle',c:'#4479a1',ic:'🐬'}];
+    const cats=['All','Featured','Productivity','Development','Games','Multimedia','Graphics','Network','System','Languages','Databases'];
+    return `<div class="store"><div class="store-side">${cats.map((c,i)=>`<div class="store-cat ${i===0?'active':''}" data-cat="${c}">${['📦','⭐','📁','💻','🎮','🎬','🎨','🌐','⚙️','🔤','🗄️'][i]} ${c}</div>`).join('')}</div><div class="store-main"><div style="font-size:18px;font-weight:700;margin-bottom:14px;">Featured Applications</div><div class="store-grid">${apps.map(a=>`<div class="store-app"><div class="ic" style="background:linear-gradient(135deg,${a.c},${a.c}99)">${a.ic}</div><div class="info"><div class="nm">${a.n}</div><div class="dev">${a.d}</div><button class="btn" data-app="${a.n}">GET</button></div></div>`).join('')}</div></div></div>`;
+  }
+  if(name==='settings') return buildSettings();
+  if(name==='monitor') return `<div class="monitor"><div class="cards"><div class="card"><div class="v" id="cpuV">12%</div><div class="l">CPU</div></div><div class="card"><div class="v" id="ramV">38%</div><div class="l">Memory</div></div><div class="card"><div class="v" id="netV">1.2 MB/s</div><div class="l">Network</div></div></div><div class="graph" id="graph"></div><p style="margin-top:10px;font-size:12px;color:var(--muted);">aegis-fw: default deny · 0 inbound open · pf titanium grade · stealth scan defence on</p></div>`;
+  if(name==='about') return `<div class="about"><div class="logo"><svg viewBox="0 0 120 120"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffb3c0"/><stop offset="45%" stop-color="#e63946"/><stop offset="100%" stop-color="#2a9d8f"/></linearGradient></defs><path d="M60 12 103 36 103 84 60 108 17 84 17 36Z" fill="rgba(255,255,255,0.035)" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/><path d="M47 86 V34 H64 A17 17 0 0 1 64 68 H47" fill="none" stroke="url(#g2)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h2>Piexed OS</h2><div class="ver">Version 9.1.0 · v5 · Apple flavour · Built by Piеxed Inc Core Engineer</div><div class="info"><div><span>Base</span><span>FreeBSD 14-STABLE</span></div><div><span>Kernel</span><span>FreeBSD (Piexed patch set)</span></div><div><span>Firewall</span><span>aegis-fw (pf, titanium grade)</span></div><div><span>Privacy</span><span>No telemetry, no tracking</span></div><div><span>License</span><span>BSD-2 / GPL-3</span></div><div><span>Domain</span><span>aegis-os</span></div><div><span>AI</span><span>AEGIS AI (assistant)</span></div></div><div style="margin-top:16px;"><button class="btn" onclick="openApp('update')" style="background:var(--accent);border:none;color:#fff;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:600;">Software Update</button></div></div>`;
+  if(name==='browser') return `<div class="browser"><div class="toolbar"><button onclick="navBrowser(-1)">◀</button><button onclick="navBrowser(1)">▶</button><button onclick="navBrowser(0)">↻</button><input class="url" id="browserUrl" value="https://aegis-os" onkeydown="if(event.key==='Enter')loadUrl(this.value)" /></div><div class="content" id="browserContent"><h2>Welcome to AEGIS-OS</h2><p style="color:var(--muted);">One system for phone, desktop and server. Based on FreeBSD. Privacy-first. No tracking.</p><div class="cards">${['Documentation','AEGIS Store','Support','Privacy Policy','Roadmap','Architecture'].map(t=>`<div class="card" onclick="loadUrl('https://aegis-os')">${t}</div>`).join('')}</div></div></div>`;
+  if(name==='notes') return `<div class="notes"><div class="side"><div class="item active" data-note="welcome">Welcome note</div><div class="item" data-note="ideas">Ideas</div><div class="item" data-note="todo">TODO</div></div><div class="main"><textarea id="notesArea"> Welcome to AEGIS-OS.
+
+This is a fast, private, professional operating system
+based on FreeBSD 14-STABLE.
+
+- Titanium-grade firewall (aegis-fw)
+- No telemetry, no tracking
+- All languages out of the box
+- Local server stack (Apache/MySQL/PHP)
+- AEGIS Store for apps
+- AEGIS AI assistant
+
+Make macOS flop. 🚀</textarea></div></div>`;
+  if(name==='music') return `<div class="music"><div class="art"></div><div class="track"><div class="t" id="trackName">AEGIS Theme</div><div class="a">Piexed OS Sound</div></div><div class="controls"><span onclick="prevTrack()">⏮</span><span onclick="togglePlay()" id="playBtn">⏯</span><span onclick="nextTrack()">⏭</span></div><div style="text-align:center;font-size:12px;color:var(--muted);margin-top:8px;">Volume: <input type="range" min="0" max="100" value="60" style="width:120px;vertical-align:middle;"></div></div>`;
+  if(name==='trash') return `<div style="padding:20px;"><div style="font-size:14px;color:var(--muted);margin-bottom:12px;">Trash is empty.</div><div style="font-size:12px;color:var(--muted);">Drag items here to delete.</div><button onclick="emptyTrash()" style="margin-top:14px;background:var(--red);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Empty Trash</button></div>`;
+  if(name==='launchpad') return `<div class="launchpad">${[{ic:'📁',n:'Finder',a:'finder'},{ic:'🧭',n:'Safari',a:'browser'},{ic:'📝',n:'Notes',a:'notes'},{ic:'🎵',n:'Music',a:'music'},{ic:'⌨️',n:'Terminal',a:'terminal'},{ic:'<span class="ai-orb"></span>',n:'AEGIS AI',a:'ai'},{ic:'🛒',n:'Store',a:'store'},{ic:'⚙️',n:'Settings',a:'settings'},{ic:'📊',n:'Monitor',a:'monitor'},{ic:'🖼',n:'Photos',a:'finder'},{ic:'🎬',n:'TV',a:'browser'},{ic:'📅',n:'Calendar',a:'notes'},{ic:'✉️',n:'Mail',a:'browser'},{ic:'🧮',n:'Calculator',a:'terminal'},{ic:'🗺',n:'Maps',a:'browser'},{ic:'📰',n:'News',a:'browser'}].map(x=>`<div class="item" data-app="${x.a}"><div class="ic">${x.ic}</div><div class="nm">${x.n}</div></div>`).join('')}</div>`;
+  if(name==='ai') return `<div class="ai"><div class="msgs" id="aiMsgs"><div class="msg ai">Hi! I am AEGIS AI, your assistant. Ask me anything. I use a public AI service, no tracking.</div></div><div class="inputbar"><input id="aiInput" placeholder="Ask AEGIS AI..." /><button onclick="sendAI()">Send</button></div></div>`;
+  if(name==='shield') return buildShield();
+  if(name==='cmd') return `<div style="padding:14px;"><div style="font-size:18px;font-weight:700;margin-bottom:10px;">Command Palette</div><input id="cmdInput" class="url" style="width:100%;margin-bottom:10px;" placeholder="Type a command..." oninput="renderCmd(this.value)" /><div id="cmdRes" style="max-height:320px;overflow:auto;"></div></div>`;
+  if(name==='donate') return `<div style="padding:16px;"><h3 style="margin:0 0 8px;">Support Piexed OS</h3><p style="color:var(--muted);font-size:13px;">Free and open source. Donations keep updates coming.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;"><a href="https://aegis-os/donate" target="_blank" style="background:var(--accent);color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;">Donate (fiat/card)</a><a href="https://github.com/DOMyLinc/piexed-os" target="_blank" style="background:rgba(255,255,255,0.1);color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none;font-weight:600;">Contribute</a></div><div style="margin-top:12px;font-size:12px;color:var(--muted);"><div>BTC (Segwit): bc1qv8mexjwujge9rccrwaydzq79jkg50ery0gfwku</div><div>USDT (TRX): TBN6Ts5eHExWCbQRShADvVtzQTauuJB77X</div><div>USDC (Base): 0x2A7E50B2cc11ddd3B4280E05DcEBaD67E32d9256</div><div>All editions are free. $10 lifetime donation is optional.</div></div><div style="margin-top:12px;"><a href="https://github.com/DOMyLinc/piexed-os/issues" target="_blank" style="color:var(--accent);">Open an issue</a> · <a href="https://github.com/DOMyLinc/piexed-os/pulls" target="_blank" style="color:var(--accent);">Pull requests</a></div></div>`;
+  if(name==='update') return `<div class="update"><div class="status"><div class="v" id="updStatus">Up to date</div><div class="d" id="updDetail">AEGIS-OS · Last checked just now</div></div><div class="row"><div class="lbl">Automatic updates</div><div class="toggle on" data-k="autoUpdate" id="auToggle"></div></div><div class="row"><div class="lbl">Kernel auto-patch</div><div class="toggle on" data-k="autoPatch" id="apToggle"></div></div><div class="row"><div class="lbl">Security patches</div><div class="toggle on" data-k="secPatch" id="spToggle"></div></div><button class="btn" onclick="checkUpdates()" style="margin-top:14px;">Check for Updates</button><div id="updLog" style="margin-top:14px;font-size:12px;color:var(--muted);"></div></div>`;
+  return '<div style="padding:20px;">App</div>';
+}
+
+function buildShield(){
+  const mods=[{id:'dashboard',ic:'📊',name:'Dashboard'},{id:'threats',ic:'🦠',name:'Threats'},{id:'firewall',ic:'🔥',name:'Firewall'},{id:'encryption',ic:'🔐',name:'Encryption'},{id:'permissions',ic:'🧩',name:'App Permissions'},{id:'network',ic:'🌐',name:'Network Monitor'},{id:'integrity',ic:'🧱',name:'Integrity'},{id:'incidents',ic:'📜',name:'Incident Log'},{id:'overrides',ic:'🔓',name:'Override Manager'},{id:'assume',ic:'🧠',name:'Assume-Breach'},{id:'audited',ic:'👮',name:'Audited Root'},{id:'attest',ic:'🔑',name:'Attest'},{id:'codeint',ic:'🧪',name:'Code Integrity'},{id:'tools',ic:'🧰',name:'Security Tools'},{id:'profiles',ic:'🖥️',name:'Profiles'},{id:'compat',ic:'🐧',name:'Compatibility'},{id:'cloudflare',ic:'🌐',name:'Cloudflare'},{id:'team',ic:'👥',name:'Team'},{id:'mdm',ic:'📱',name:'MDM'},{id:'behavioral',ic:'🧠',name:'Behavioral'},{id:'updates',ic:'🔄',name:'Updates'}];
+  const panels={
+    dashboard:`<h3>Security Dashboard</h3><div class="monitor"><div class="cards"><div class="card"><div class="v" id="shScore" style="color:var(--green)">98</div><div class="l">Threat Score</div></div><div class="card"><div class="v" id="shCpu">12%</div><div class="l">CPU</div></div><div class="card"><div class="v" id="shRam">38%</div><div class="l">Memory</div></div></div><div class="row"><div class="lbl">Boot Integrity</div><div class="val" style="color:var(--green)">Verified (TPM PCR match)</div></div><div class="row"><div class="lbl">aegis-fw</div><div class="val" style="color:var(--green)">Active · default deny · pf</div></div><div class="row"><div class="lbl">AEGIS Core EDR</div><div class="val" style="color:var(--green)">Running · 0 threats</div></div><div class="row"><div class="lbl">Last Scan</div><div class="val">Just now · clean</div></div></div>`,
+    threats:`<h3>Threats & Quarantine</h3><div id="threatList"><div style="color:var(--muted);font-size:13px;margin-bottom:10px;">No active threats. System clean.</div></div><div style="display:flex;gap:8px;margin-top:10px;"><button onclick="addThreat()" style="background:var(--red);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Simulate Threat</button><button onclick="clearThreats()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Clear</button></div><div style="margin-top:14px;"><h4>YARA Rules</h4><div class="row"><div class="lbl">Bundled rules</div><div class="val">1,240</div></div><div class="row"><div class="lbl">Last update</div><div class="val">Today</div></div></div>`,
+    firewall:`<h3>Firewall (aegis-fw)</h3><div class="row"><div class="lbl">Status</div><div class="val" style="color:var(--green)">Active · default deny</div></div><div class="row"><div class="lbl">Backend</div><div class="val">pf (FreeBSD) / nftables (Linux)</div></div><div class="row"><div class="lbl">Stealth scan defence</div><div class="toggle on" data-k="stealth"></div></div><div class="row"><div class="lbl">Geo-block</div><div class="toggle on" data-k="geoblock"></div></div><div class="row"><div class="lbl">DNS-over-HTTPS</div><div class="toggle on" data-k="doh"></div></div><div class="row"><div class="lbl">DNS-over-TLS</div><div class="toggle" data-k="dot"></div></div><div style="margin-top:14px;"><h4>Per-app egress</h4><div class="row"><div class="lbl">Safari</div><div class="toggle on" data-k="egress_safari"></div></div><div class="row"><div class="lbl">Terminal</div><div class="toggle on" data-k="egress_term"></div></div><div class="row"><div class="lbl">AEGIS AI</div><div class="toggle on" data-k="egress_ai"></div></div></div><div style="margin-top:12px;font-size:12px;color:var(--muted);">Rules compiled as a single atomic transaction. Blocklists are tables.</div>`,
+    encryption:`<h3>Encryption</h3><div class="row"><div class="lbl">Root volume (ZFS)</div><div class="val" style="color:var(--green)">AES-256-GCM · unlocked</div></div><div class="row"><div class="lbl">Home dataset</div><div class="val" style="color:var(--green)">AES-256-GCM · unlocked</div></div><div class="row"><div class="lbl">Swap</div><div class="val" style="color:var(--green)">Encrypted</div></div><div class="row"><div class="lbl">Crash dumps</div><div class="val">Disabled</div></div><div class="row"><div class="lbl">Key store</div><div class="val">TPM 2.0 (hardware-backed)</div></div><div style="margin-top:12px;display:flex;gap:8px;"><button onclick="alert('Shred/wipe requires confirmation (preview)')" style="background:var(--red);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Shred Free Space</button><button onclick="alert('Rotate keys (preview)')" style="background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Rotate Keys</button></div>`,
+    permissions:`<h3>App Permissions</h3><div id="permList"><div class="row"><div class="lbl">Safari · Network</div><div class="toggle on" data-k="p_safari_net"></div></div><div class="row"><div class="lbl">Safari · Camera</div><div class="toggle" data-k="p_safari_cam"></div></div><div class="row"><div class="lbl">Safari · Microphone</div><div class="toggle" data-k="p_safari_mic"></div></div><div class="row"><div class="lbl">AEGIS AI · Network</div><div class="toggle on" data-k="p_ai_net"></div></div><div class="row"><div class="lbl">AEGIS AI · Files</div><div class="toggle" data-k="p_ai_files"></div></div><div class="row"><div class="lbl">Terminal · Network</div><div class="toggle on" data-k="p_term_net"></div></div></div><p style="margin-top:12px;font-size:12px;color:var(--muted);">Capability-based consent. Default deny until granted.</p>`,
+    network:`<h3>Network Monitor</h3><div class="row"><div class="lbl">Live connections</div><div class="val">12</div></div><div class="row"><div class="lbl">Listening sockets</div><div class="val">3 (all expected)</div></div><div class="row"><div class="lbl">Beacon anomalies</div><div class="val" style="color:var(--green)">0</div></div><div class="row"><div class="lbl">DNS queries (1m)</div><div class="val">48</div></div><div style="margin-top:12px;"><h4>Recent connections</h4><div style="font-size:12px;color:var(--muted);font-family:var(--mono);">safari → 142.250.x.x:443 (TLS 1.3)<br/>aegis-ai → text.pollinations.ai:443<br/>ntp → pool.ntp.org:123 (UDP)</div></div>`,
+    integrity:`<h3>Integrity</h3><div class="row"><div class="lbl">Kernel text hash</div><div class="val" style="color:var(--green)">OK</div></div><div class="row"><div class="lbl">Module (kld) signatures</div><div class="val" style="color:var(--green)">All verified</div></div><div class="row"><div class="lbl">veriexec violations</div><div class="val" style="color:var(--green)">0</div></div><div class="row"><div class="lbl">File hashes (root)</div><div class="val">Verified</div></div><div style="margin-top:12px;display:flex;gap:8px;"><button onclick="alert('Rollback to last good snapshot (preview)')" style="background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Rollback</button><button onclick="alert('Rescan now')" style="background:rgba(255,255,255,0.1);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Rescan</button></div>`,
+    incidents:`<h3>Incident Log (hash-chained)</h3><div id="incList" style="font-family:var(--mono);font-size:12px;color:var(--muted);max-height:260px;overflow:auto;"><div>GENESIS · chain intact</div></div><div style="margin-top:10px;display:flex;gap:8px;"><button onclick="addIncident()" style="background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Log Test Event</button><button onclick="exportIncidents()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Export</button></div>`,
+    overrides:`<h3>Override Manager (3-tier)</h3><p style="font-size:12px;color:var(--muted);margin-bottom:10px;">HARDENED (default) · CONTROLLED (audited, auto-expire) · BREAK-GLASS (2FA + reason, permanent).</p><div id="ovList" style="font-family:var(--mono);font-size:12px;color:var(--muted);max-height:180px;overflow:auto;"><div>No active overrides. System hardened.</div></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;"><button onclick="newOverride('controlled')" style="background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">New CONTROLLED override</button><button onclick="newOverride('breakglass')" style="background:var(--red);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">BREAK-GLASS</button><button onclick="revokeAllOverrides()" style="background:rgba(255,255,255,0.1);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Revoke all</button></div><div id="ovStatus" style="margin-top:8px;font-size:12px;color:var(--muted);"></div>`,
+    assume:`<h3>Assume-Breach Mode</h3><div class="row"><div class="lbl">Compartmentalization</div><div class="val" style="color:var(--green)">Capsicum · 7 compartments</div></div><div class="row"><div class="lbl">TPM attestation</div><div class="val" style="color:var(--green)">PCR match · OK</div></div><div class="row"><div class="lbl">Sealed secrets</div><div class="val" style="color:var(--green)">Not in RAM/swap/disk</div></div><div class="row"><div class="lbl">Tripwires</div><div class="val">4 armed (file/process/beacon)</div></div><div class="row"><div class="lbl">SIEM export</div><div class="val">syslog+tls configured</div></div><div class="row"><div class="lbl">Memory zeroed on free</div><div class="val" style="color:var(--green)">On</div></div>`,
+audited:`<h3>Audited Root</h3><div class="row"><div class="lbl">Roles</div><div class="val">user / operator / security officer</div></div><div class="row"><div class="lbl">Dual approval (sensitive)</div><div class="val" style="color:var(--green)">Required</div></div><div class="row"><div class="lbl">WORM audit log</div><div class="val" style="color:var(--green)">Hash-chained · TPM-signed</div></div><div class="row"><div class="lbl">Canary admin targets</div><div class="val">Armed</div></div><div class="row"><div class="lbl">Privileged action feed</div><div class="val">Visible to users</div></div>`,
+attest:`<h3>AEGIS Attest</h3><div class="row"><div class="lbl">Measured boot</div><div class="val" style="color:var(--green)">TPM PCR match</div></div><div class="row"><div class="lbl">Secrets unlock</div><div class="val" style="color:var(--green)">Allowed (attested)</div></div><div class="row"><div class="lbl">Firmware updates</div><div class="val">Signed by vendor required</div></div><div class="row"><div class="lbl">Secure Boot + BIOS pw</div><div class="val" style="color:var(--green)">Enforced</div></div><div class="row"><div class="lbl">Hardware-key boot unlock</div><div class="val" style="color:var(--green)">FIDO2/TPM</div></div><div class="row"><div class="lbl">Memory encryption</div><div class="val">SME/SEV/TME where available</div></div>`,
+codeint:`<h3>Code Integrity</h3><div class="row"><div class="lbl">forbid(unsafe_code)</div><div class="val" style="color:var(--green)">Enforced in all crates</div></div><div class="row"><div class="lbl">Fuzzing</div><div class="val">1e9 execs · 0 crashes (gate)</div></div><div class="row"><div class="lbl">Static analysis</div><div class="val" style="color:var(--green)">0 warnings (gate)</div></div><div class="row"><div class="lbl">cargo-audit / cargo-vet</div><div class="val" style="color:var(--green)">Clean</div></div><div class="row"><div class="lbl">Human review</div><div class="val">Required for security path</div></div><div class="row"><div class="lbl">Red-team + bug bounty</div><div class="val">Active</div></div>`,
+    tools:`<h3>Security Tool Stack (15)</h3><p style="font-size:12px;color:var(--muted);margin-bottom:10px;">Every tool has install, jail, pf, Wazuh, panel, and test. Skipped tools are documented.</p><div class="row"><div class="lbl">pf firewall</div><div class="val" style="color:var(--green)">Active · default deny</div></div><div class="row"><div class="lbl">Capsicum + jails + rctl</div><div class="val" style="color:var(--green)">7 jails · caps enforced</div></div><div class="row"><div class="lbl">TPM2 / Pi OTP</div><div class="val" style="color:var(--green)">Attested</div></div><div class="row"><div class="lbl">YARA-X + ClamAV</div><div class="val" style="color:var(--green)">1,240 rules · updated today</div></div><div class="row"><div class="lbl">AIDE</div><div class="val" style="color:var(--green)">Baseline OK</div></div><div class="row"><div class="lbl">Wazuh</div><div class="val" style="color:var(--green)">Agent active · manager connected</div></div><div class="row"><div class="lbl">osquery</div><div class="val" style="color:var(--green)">Scheduled queries OK</div></div><div class="row"><div class="lbl">CrowdSec</div><div class="val" style="color:var(--green)">pf bouncer · 0 local bans</div></div><div class="row"><div class="lbl">fail2ban</div><div class="val" style="color:var(--green)">pf backend · progressive</div></div><div class="row"><div class="lbl">Suricata</div><div class="val">IDS · custom rules loaded</div></div><div class="row"><div class="lbl">LibreSSL + libsodium + Ring</div><div class="val" style="color:var(--green)">TLS 1.3 only</div></div><div class="row"><div class="lbl">FIDO2</div><div class="val" style="color:var(--green)">Key enrolled</div></div><div class="row"><div class="lbl">Sigstore / cosign</div><div class="val" style="color:var(--green)">Image + SBOM signed</div></div><div class="row"><div class="lbl">cargo-audit / vet / Trivy / Syft</div><div class="val" style="color:var(--green)">CI gate clean</div></div><div class="row"><div class="lbl">AFL++ / cargo-fuzz</div><div class="val">1e9 execs gate</div></div>`,
+    profiles:`<h3>Multi-Platform Profiles</h3><p style="font-size:12px;color:var(--muted);margin-bottom:10px;">One security core, four profiles. Same daemons, different bundle and budget.</p><div class="row"><div class="lbl">AEGIS-Pi · Raspberry Pi 4/5 ARM64</div><div class="val">RAM &lt;300 MB · boot &lt;5s · U-Boot + OTP</div></div><div class="row"><div class="lbl">AEGIS-Desktop · x86_64/ARM64</div><div class="val" style="color:var(--green)">Current · RAM &lt;400 MB · boot &lt;4s</div></div><div class="row"><div class="lbl">AEGIS-Server · x86_64/ARM64</div><div class="val">RAM &lt;1 GB · boot &lt;8s · Wazuh + Suricata</div></div><div class="row"><div class="lbl">AEGIS-Enterprise · cluster</div><div class="val">RAM &lt;2 GB/node · SSO + tenants</div></div><div style="margin-top:12px;font-size:12px;color:var(--muted);font-family:var(--mono);">make aegis-pi · make aegis-desktop · make aegis-server · make aegis-enterprise</div>`,
+    compat:`<h3>Compatibility (honest)</h3><p style="font-size:12px;color:var(--muted);margin-bottom:10px;">FreeBSD is not Linux. What runs is listed; what does not is listed too.</p><div class="row"><div class="lbl">FreeBSD pkg / ports</div><div class="val" style="color:var(--green)">Native · primary</div></div><div class="row"><div class="lbl">Rust / Go / Python / Node</div><div class="val" style="color:var(--green)">Native · first class</div></div><div class="row"><div class="lbl">Linux CLI tools via Linuxulator</div><div class="val">Most work · tested on FreeBSD host</div></div><div class="row"><div class="lbl">Linux apt/dpkg/yum/rpm/systemctl</div><div class="val" style="color:var(--orange)">Do not work</div></div><div class="row"><div class="lbl">Linux GUI apps / kernel modules</div><div class="val" style="color:var(--orange)">Do not work</div></div><div class="row"><div class="lbl">Flatpak / Snap</div><div class="val" style="color:var(--orange)">Not supported</div></div><div class="row"><div class="lbl">Docker / Podman</div><div class="val" style="color:var(--orange)">No · use bhyve + jails</div></div><div class="row"><div class="lbl">AppImage / Nix</div><div class="val">Best effort / experimental</div></div><div class="row"><div class="lbl">Android / iOS apps on AEGIS</div><div class="val" style="color:var(--orange)">No · managed via MDM</div></div>`,
+    cloudflare:`<h3>Cloudflare Edge</h3><div class="row"><div class="lbl">Tunnel (cloudflared jail)</div><div class="val" style="color:var(--green)">Up · no inbound port open</div></div><div class="row"><div class="lbl">Access (Zero Trust SSO)</div><div class="val" style="color:var(--green)">Enforced on shield hostname</div></div><div class="row"><div class="lbl">WAF</div><div class="val" style="color:var(--green)">Managed rules · Coraza fallback</div></div><div class="row"><div class="lbl">DNS</div><div class="val">Unbound → DoH 1.1.1.1</div></div><div class="row"><div class="lbl">WARP</div><div class="val">Optional · off</div></div><div class="row"><div class="lbl">R2 backups</div><div class="val">age-encrypted · object lock</div></div><div class="row"><div class="lbl">API token</div><div class="val" style="color:var(--green)">In Vault · kv/aegis/cloudflare</div></div><div class="row"><div class="lbl">DDoS</div><div class="val">L3/L4 at edge · L7 in AEGIS pf</div></div>`,
+    team:`<h3>Team &amp; Multi-Tenant</h3><div class="row"><div class="lbl">SSO</div><div class="val" style="color:var(--green)">Keycloak · OIDC/SAML</div></div><div class="row"><div class="lbl">Roles</div><div class="val">user / operator / security-officer</div></div><div class="row"><div class="lbl">Tenant isolation</div><div class="val" style="color:var(--green)">Jail + ZFS dataset + audit log</div></div><div class="row"><div class="lbl">Central Wazuh</div><div class="val" style="color:var(--green)">All nodes + tenant dashboards</div></div><div class="row"><div class="lbl">Audit export</div><div class="val" style="color:var(--green)">Hash chain → WORM</div></div><div class="row"><div class="lbl">Ansible / Terraform</div><div class="val" style="color:var(--green)">Roles + provider skeleton</div></div><div class="row"><div class="lbl">Secrets</div><div class="val">Vault + SOPS · per-tenant</div></div><div class="row"><div class="lbl">Break-glass</div><div class="val">2 approvers or FIDO2 + reason ≥20</div></div>`,
+    mdm:`<h3>Mobile Device Management</h3><p style="font-size:12px;color:var(--muted);margin-bottom:10px;">AEGIS manages Android and iOS devices via MDM. It does not run their apps.</p><div class="row"><div class="lbl">iOS / iPadOS</div><div class="val" style="color:var(--green)">MicroMDM + APNs · 0 devices</div></div><div class="row"><div class="lbl">Android Enterprise</div><div class="val" style="color:var(--green)">DPC policy ready · 0 devices</div></div><div class="row"><div class="lbl">Wi-Fi + VPN profiles</div><div class="val">Certificate-based</div></div><div class="row"><div class="lbl">WebAuthn login to Shield</div><div class="val" style="color:var(--green)">Supported on mobile browsers</div></div><div class="row"><div class="lbl">Android apps on AEGIS</div><div class="val" style="color:var(--orange)">bhyve VM only</div></div><div class="row"><div class="lbl">iOS apps on AEGIS</div><div class="val" style="color:var(--orange)">No</div></div>`,
+    behavioral:`<h3>Behavioral Engine (dtrace + OpenBSM)</h3><p style="font-size:12px;color:var(--muted);margin-bottom:10px;">FreeBSD Falco equivalent. Rust, std only, 10 rules, no kernel module.</p><div class="row"><div class="lbl">Event sources</div><div class="val">dtrace · OpenBSM · MACF</div></div><div class="row"><div class="lbl">Rules loaded</div><div class="val">10 (web_to_shell, reverse_shell, …)</div></div><div class="row"><div class="lbl">Alerts (24h)</div><div class="val" style="color:var(--green)">0</div></div><div class="row"><div class="lbl">Feed</div><div class="val">/var/log/aegis/behavior.jsonl</div></div><div class="row"><div class="lbl">Wazuh rules</div><div class="val">100100–100105</div></div><div style="margin-top:12px;font-size:12px;color:var(--muted);font-family:var(--mono);">dtrace -s aegis.d | aegis-behavior watch</div>`,
+    updates:`<h3>Updates</h3><div class="row"><div class="lbl">Current version</div><div class="val">Piexed AEGIS 9.1.0 (v5 · Apple flavour)</div></div><div class="row"><div class="lbl">Status</div><div class="val" style="color:var(--green)">Up to date</div></div><div class="row"><div class="lbl">Signed OTA</div><div class="val" style="color:var(--green)">Enabled</div></div><div class="row"><div class="lbl">Auto-update</div><div class="toggle on" data-k="au"></div></div><div class="row"><div class="lbl">Kernel auto-patch</div><div class="toggle on" data-k="kp"></div></div><button onclick="checkUpdates()" style="margin-top:12px;background:var(--accent);border:none;color:#fff;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:600;">Check for Updates</button>`
+  };
+  window.__aegisShieldPanels=panels;
+  return `<div class="settings"><div class="settings-side">${mods.map((m,i)=>`<div class="settings-item ${i===0?'active':''}" data-s="${m.id}">${m.ic} ${m.name}</div>`).join('')}</div><div class="settings-main" id="shieldMain">${panels.dashboard}</div></div>`;
+}
+
+function buildSettings(){
+  const cats=[{id:'general',ic:'⚙️',name:'General'},{id:'appearance',ic:'🎨',name:'Appearance'},{id:'desktop',ic:'🖥️',name:'Desktop'},{id:'dock',ic:'📌',name:'Dock'},{id:'display',ic:'📺',name:'Display'},{id:'network',ic:'🌐',name:'Network'},{id:'privacy',ic:'🔒',name:'Privacy & Security'},{id:'users',ic:'👤',name:'Users'},{id:'about',ic:'ℹ️',name:'About'},{id:'update',ic:'🔄',name:'Software Update'}];
+  const panels={
+    general:`<h3>General</h3><div class="row"><div class="lbl">System Profile</div><div class="val">Desktop (default)</div></div><div class="row"><div class="lbl">Language</div><div class="val">English (US)</div></div><div class="row"><div class="lbl">Region</div><div class="val">Auto</div></div><div class="row"><div class="lbl">Dark Mode</div><div class="toggle ${state.dark?'on':''}" data-k="dark" id="darkToggle"></div></div><div class="row"><div class="lbl">Animations</div><div class="toggle on" data-k="anim"></div></div><div class="row"><div class="lbl">Telemetry</div><div class="toggle ${state.telemetry?'on':''}" data-k="telemetry" id="telToggle"></div></div><p style="margin-top:14px;font-size:12px;color:var(--muted);">Telemetry is off by default. Piexed OS sends no data. Privacy-first.</p>`,
+    appearance:`<h3>Appearance</h3><div class="row"><div class="lbl">Accent Color</div><div class="val">Red (Piexed)</div></div><div class="row"><div class="lbl">Wallpaper</div><div class="val">Aurora</div></div><div class="row"><div class="lbl">Font Size</div><input type="range" min="10" max="18" value="13" class="slider"></div>`,
+    desktop:`<h3>Desktop</h3><div class="row"><div class="lbl">Icon Size</div><input type="range" min="32" max="96" value="64" class="slider"></div><div class="row"><div class="lbl">Show Hidden Files</div><div class="toggle" data-k="showHidden"></div></div>`,
+    dock:`<h3>Dock</h3><div class="row"><div class="lbl">Size</div><input type="range" min="32" max="80" value="52" class="slider"></div><div class="row"><div class="lbl">Magnification</div><div class="toggle on" data-k="mag"></div></div><div class="row"><div class="lbl">Position</div><div class="val">Bottom</div></div>`,
+    display:`<h3>Display</h3><div class="row"><div class="lbl">Brightness</div><input type="range" min="20" max="100" value="80" class="slider"></div><div class="row"><div class="lbl">Night Shift</div><div class="toggle" data-k="nightShift"></div></div><div class="row"><div class="lbl">Resolution</div><div class="val">Auto</div></div>`,
+    network:`<h3>Network</h3><div class="row"><div class="lbl">Wi-Fi</div><div class="val" style="color:var(--green)">Connected</div></div><div class="row"><div class="lbl">VPN</div><div class="val">Not configured</div></div><div class="row"><div class="lbl">Firewall</div><div class="val" style="color:var(--green)">aegis-fw active</div></div>`,
+    privacy:`<h3>Privacy & Security</h3><div class="row"><div class="lbl">Firewall (pf)</div><div class="val" style="color:var(--green)">Active · titanium grade</div></div><div class="row"><div class="lbl">Stealth Scan Defence</div><div class="val" style="color:var(--green)">On</div></div><div class="row"><div class="lbl">FileVault (GELI)</div><div class="toggle on" data-k="filevault"></div></div><div class="row"><div class="lbl">App Permissions</div><div class="val">Managed</div></div><p style="margin-top:14px;font-size:12px;color:var(--muted);">No telemetry. No tracking. No data collection.</p>`,
+    users:`<h3>Users</h3><div class="row"><div class="lbl">piexed (Admin)</div><div class="val">Current</div></div><button onclick="alert('Add user (preview)')" style="margin-top:12px;background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Add User</button>`,
+    about:`<h3>About</h3><div class="row"><div class="lbl">macOS</div><div class="val">AEGIS-OS</div></div><div class="row"><div class="lbl">Base</div><div class="val">FreeBSD 14-STABLE</div></div><div class="row"><div class="lbl">Processor</div><div class="val">Apple M-series / x86_64</div></div><div class="row"><div class="lbl">Memory</div><div class="val">8 GB</div></div><div class="row"><div class="lbl">Startup Disk</div><div class="val">Macintosh HD</div></div><div style="margin-top:16px;"><button onclick="openApp('update')" style="background:var(--accent);border:none;color:#fff;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:600;">Software Update</button></div>`,
+    update:`<h3>Software Update</h3><div id="updPanel"></div>`
+  };
+  return `<div class="settings"><div class="settings-side">${cats.map((c,i)=>`<div class="settings-item ${i===0?'active':''}" data-s="${c.id}">${c.ic} ${c.name}</div>`).join('')}</div><div class="settings-main" id="settingsMain">${panels.general}</div></div>`;
+}
+
+function initApp(name,el){
+  if(name==='finder'){
+    const grid=$('#finderGrid',el);const path=$('#finderPath',el);
+    const data={home:['Documents','Pictures','Music','Downloads','Projects','Notes.txt','readme.md'],docs:['report.pdf','notes.txt','plan.md'],pics:['wallpaper.png','photo1.jpg'],music:['theme.mp3','sound.wav'],dl:['piexed-os.iso','app.dmg'],hd:['Applications','System','Users','Library'],store:['Firefox','VLC','VS Code']};
+    function show(k){path.textContent=k.charAt(0).toUpperCase()+k.slice(1);grid.innerHTML=(data[k]||[]).map(f=>`<div class="finder-card"><div class="ic">${f.includes('.')?'📄':'📁'}</div><div class="nm">${f}</div></div>`).join('');}
+    show('home');
+    $$('.finder-item',el).forEach(it=>{it.addEventListener('click',()=>{$$('.finder-item',el).forEach(x=>x.classList.remove('active'));it.classList.add('active');show(it.dataset.p);});});
+  }
+  if(name==='terminal'){const inp=$('.tinput',el);if(!inp)return;let cwd='~';inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const v=inp.value.trim();const term=inp.closest('.terminal');const line=document.createElement('div');line.className='line';line.innerHTML=`<span class="prompt">aegis@aegis-os ${cwd} %</span> <span class="cmd">${escapeHtml(v)}</span>`;inp.parentElement.before(line);const r=runCmd(v,cwd);if(r.text==='__CLEAR__'){const keep=inp.parentElement;term.innerHTML='';term.appendChild(keep);term.scrollTop=term.scrollHeight;}else{const out=document.createElement('div');out.className='line '+(r.err?'err':'out');out.textContent=r.text;inp.parentElement.before(out);}if(r.cwd)cwd=r.cwd;inp.value='';term.scrollTop=term.scrollHeight;}});}
+  if(name==='store'){$$('.store-app .btn',el).forEach(b=>{b.addEventListener('click',()=>{b.textContent='Installing…';setTimeout(()=>{b.textContent='OPEN';b.classList.add('installed');},900);});});$$('.store-cat',el).forEach(c=>{c.addEventListener('click',()=>{$$('.store-cat',el).forEach(x=>x.classList.remove('active'));c.classList.add('active');});});}
+  if(name==='settings'){
+    const main=$('#settingsMain',el);
+    const panels={
+      general:`<h3>General</h3><div class="row"><div class="lbl">Language</div><div class="val">English (US)</div></div><div class="row"><div class="lbl">Region</div><div class="val">Auto</div></div><div class="row"><div class="lbl">Dark Mode</div><div class="toggle ${state.dark?'on':''}" data-k="dark" id="darkToggle"></div></div><div class="row"><div class="lbl">Animations</div><div class="toggle on" data-k="anim"></div></div><div class="row"><div class="lbl">Telemetry</div><div class="toggle ${state.telemetry?'on':''}" data-k="telemetry" id="telToggle"></div></div><p style="margin-top:14px;font-size:12px;color:var(--muted);">Telemetry is off by default. Piexed OS sends no data. Privacy-first.</p>`,
+      appearance:`<h3>Appearance</h3><div class="row"><div class="lbl">Accent Color</div><div class="val">Red (Piexed)</div></div><div class="row"><div class="lbl">Wallpaper</div><div class="val">Aurora</div></div><div class="row"><div class="lbl">Font Size</div><input type="range" min="10" max="18" value="13" class="slider"></div>`,
+      desktop:`<h3>Desktop</h3><div class="row"><div class="lbl">Icon Size</div><input type="range" min="32" max="96" value="64" class="slider"></div><div class="row"><div class="lbl">Show Hidden Files</div><div class="toggle" data-k="showHidden"></div></div>`,
+      dock:`<h3>Dock</h3><div class="row"><div class="lbl">Size</div><input type="range" min="32" max="80" value="52" class="slider"></div><div class="row"><div class="lbl">Magnification</div><div class="toggle on" data-k="mag"></div></div><div class="row"><div class="lbl">Position</div><div class="val">Bottom</div></div>`,
+      display:`<h3>Display</h3><div class="row"><div class="lbl">Brightness</div><input type="range" min="20" max="100" value="80" class="slider"></div><div class="row"><div class="lbl">Night Shift</div><div class="toggle" data-k="nightShift"></div></div><div class="row"><div class="lbl">Resolution</div><div class="val">Auto</div></div>`,
+      network:`<h3>Network</h3><div class="row"><div class="lbl">Wi-Fi</div><div class="val" style="color:var(--green)">Connected</div></div><div class="row"><div class="lbl">VPN</div><div class="val">Not configured</div></div><div class="row"><div class="lbl">Firewall</div><div class="val" style="color:var(--green)">aegis-fw active</div></div>`,
+      privacy:`<h3>Privacy & Security</h3><div class="row"><div class="lbl">Firewall (pf)</div><div class="val" style="color:var(--green)">Active · titanium grade</div></div><div class="row"><div class="lbl">Stealth Scan Defence</div><div class="val" style="color:var(--green)">On</div></div><div class="row"><div class="lbl">FileVault (GELI)</div><div class="toggle on" data-k="filevault"></div></div><div class="row"><div class="lbl">App Permissions</div><div class="val">Managed</div></div><p style="margin-top:14px;font-size:12px;color:var(--muted);">No telemetry. No tracking. No data collection.</p>`,
+      users:`<h3>Users</h3><div class="row"><div class="lbl">piexed (Admin)</div><div class="val">Current</div></div><button onclick="alert('Add user (preview)')" style="margin-top:12px;background:var(--accent);border:none;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer;">Add User</button>`,
+      about:`<h3>About</h3><div class="row"><div class="lbl">macOS</div><div class="val">AEGIS-OS</div></div><div class="row"><div class="lbl">Base</div><div class="val">FreeBSD 14-STABLE</div></div><div class="row"><div class="lbl">Processor</div><div class="val">Apple M-series / x86_64</div></div><div class="row"><div class="lbl">Memory</div><div class="val">8 GB</div></div><div class="row"><div class="lbl">Startup Disk</div><div class="val">Macintosh HD</div></div><div style="margin-top:16px;"><button onclick="openApp('update')" style="background:var(--accent);border:none;color:#fff;padding:8px 16px;border-radius:8px;cursor:pointer;font-weight:600;">Software Update</button></div>`,
+      update:`<h3>Software Update</h3><div class="update" id="updInner"></div>`
+    };
+    function showPanel(k){main.innerHTML=panels[k]||'';if(k==='update'){renderUpdate(el);}attachToggles(el);}
+    $$('.settings-item',el).forEach(it=>{it.addEventListener('click',()=>{$$('.settings-item',el).forEach(x=>x.classList.remove('active'));it.classList.add('active');showPanel(it.dataset.s);});});
+    showPanel('general');
+    attachToggles(el);
+  }
+  if(name==='monitor'){const g=$('#graph',el);if(!g)return;for(let i=0;i<44;i++){const b=document.createElement('div');b.className='bar';b.style.left=(i*(g.clientWidth/44))+'px';b.style.height=(20+Math.random()*80)+'px';g.appendChild(b);}setInterval(()=>{$$('.bar',g).forEach(b=>{b.style.height=(15+Math.random()*85)+'px';});$('#cpuV',el).textContent=(8+Math.round(Math.random()*20))+'%';$('#ramV',el).textContent=(34+Math.round(Math.random()*12))+'%';$('#netV',el).textContent=(0.8+Math.random()*2).toFixed(1)+' MB/s';},1200);}
+  if(name==='ai'){const inp=$('#aiInput',el);if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter')sendAI();});}
+  if(name==='cmd'){renderCmd('');const inp=$('#cmdInput',el);if(inp){inp.addEventListener('input',e=>renderCmd(e.target.value));inp.focus();}}
+  if(name==='update'){renderUpdate(el);}
+  if(name==='launchpad'){$$('.launchpad .item',el).forEach(it=>{it.addEventListener('click',()=>openApp(it.dataset.app));});}
+  if(name==='notes'){$$('.notes .side .item',el).forEach(it=>{it.addEventListener('click',()=>{$$('.notes .side .item',el).forEach(x=>x.classList.remove('active'));it.classList.add('active');});});}
+  if(name==='shield'){
+    const main=$('#shieldMain',el);
+    $$('.settings-item',el).forEach(it=>it.addEventListener('click',()=>{
+      const mod=it.dataset.s;
+      const p=window.__aegisShieldPanels||{};
+      if(p[mod]) main.innerHTML=p[mod];
+      $$('.settings-item',el).forEach(x=>x.classList.remove('active'));
+      it.classList.add('active');
+      attachToggles(el);
+    }));
+  }
+}
+
+function attachToggles(el){
+  $$('.toggle',el).forEach(t=>{
+    t.addEventListener('click',()=>{
+      t.classList.toggle('on');
+      const k=t.dataset.k;
+      if(k==='dark'){state.dark=t.classList.contains('on');saveState();}
+      if(k==='telemetry'){state.telemetry=t.classList.contains('on');saveState();}
+      if(k==='autoUpdate'){state.autoUpdate=t.classList.contains('on');saveState();}
+      if(k==='autoPatch'){state.autoPatch=t.classList.contains('on');saveState();}
+    });
+  });
+}
+function saveState(){localStorage.setItem('piexedState',JSON.stringify(state));}
+
+function runCmd(v,cwd){
+  const c=v.trim().toLowerCase();
+  if(c==='')return{text:'',err:false,cwd:null};
+  if(c==='help')return{text:'Commands: help, ls, cd, pwd, uname, piexed-info, whoami, date, fastfetch, clear, ssh, ping, top, pkg, sudo, git, docker, python, node, rustc, go, java, clang, make, cmake, npm, pip, cargo, gem, ruby, php, mysql, psql, nginx, apache, systemctl, journalctl, df, free, uptime, neofetch',err:false,cwd:null};
+  if(c==='ls')return{text:'Documents  Downloads  Music  Pictures  Projects  readme.md',err:false,cwd:null};
+  if(c.startsWith('cd ')){const d=v.slice(3).trim();return{text:'',err:false,cwd:d==='~'?'~':d};}
+  if(c==='pwd')return{text:cwd==='~'?'/home/piexed':cwd,err:false,cwd:null};
+  if(c==='uname'||c==='uname -a')return{text:'FreeBSD piexed-os 14.0-STABLE piexed #1 amd64',err:false,cwd:null};
+  if(c==='piexed-info')return{text:'AEGIS-OS · FreeBSD 14-STABLE · pf firewall active · no telemetry',err:false,cwd:null};
+  if(c==='whoami')return{text:'piexed',err:false,cwd:null};
+  if(c==='date')return{text:new Date().toString(),err:false,cwd:null};
+  if(c==='fastfetch')return{text:'OS: AEGIS-OS (FreeBSD 14-STABLE)\nHost: PiexedBook\nKernel: FreeBSD 14.0-STABLE',err:false,cwd:null};
+  if(c==='clear')return{text:'__CLEAR__',err:false,cwd:null};
+  if(c.startsWith('ssh '))return{text:`Connecting to ${v.slice(4)}...\nSSH session opened (preview). Type 'exit' to close.`,err:false,cwd:null};
+  if(c==='exit')return{text:'Connection closed.',err:false,cwd:null};
+  if(c.startsWith('ping '))return{text:`PING ${v.slice(5)}: 64 bytes, time=12ms`,err:false,cwd:null};
+  if(c==='top'||c==='htop')return{text:'PID USER CPU MEM COMMAND\n  1 root 0.1 0.5 init\n 42 piexed 2.3 4.1 terminal',err:false,cwd:null};
+  if(c.startsWith('pkg '))return{text:`pkg: ${v.slice(4)} (preview, no real install)`,err:false,cwd:null};
+  if(c.startsWith('sudo '))return{text:`[sudo] password for piexed: \n${v.slice(5)} executed (preview)`,err:false,cwd:null};
+  if(['git','docker','python','python3','node','rustc','go','java','clang','make','cmake','npm','pip','cargo','gem','ruby','php','mysql','psql','nginx','apache','systemctl','journalctl','df','free','uptime','neofetch','fastfetch'].includes(c.split(' ')[0]))return{text:`${c.split(' ')[0]}: running in preview (no real execution)`,err:false,cwd:null};
+  return{text:`${v}: command not found`,err:true,cwd:null};
+}
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+// dock
+$$('.dock-item').forEach(d=>{d.addEventListener('click',()=>openApp(d.dataset.open));});
+// desktop icons
+$$('.dicon').forEach(d=>{d.addEventListener('dblclick',()=>openApp(d.dataset.open));});
+// launchpad items in dock open launchpad window
+// (handled in initApp)
+
+// finder path data
+const finderData={home:['Documents','Pictures','Music','Downloads','Projects','Notes.txt','readme.md'],docs:['report.pdf','notes.txt','plan.md'],pics:['wallpaper.png','photo1.jpg'],music:['theme.mp3','sound.wav'],dl:['piexed-os.iso','app.dmg'],hd:['Applications','System','Users','Library'],store:['Firefox','VLC','VS Code']};
+
+// spotlight
+const spotResList=[{ic:'📁',t:'Finder',a:'finder'},{ic:'⚙️',t:'Settings',a:'settings'},{ic:'🛒',t:'AEGIS Store',a:'store'},{ic:'⌨️',t:'Terminal',a:'terminal'},{ic:'📊',t:'System Monitor',a:'monitor'},{ic:'📝',t:'Notes',a:'notes'},{ic:'🎵',t:'Music',a:'music'},{ic:'🧭',t:'Safari',a:'browser'},{ic:'<span class="ai-orb"></span>',t:'AEGIS AI',a:'ai'},{ic:'🚀',t:'Launchpad',a:'launchpad'},{ic:'🔄',t:'Software Update',a:'update'},{ic:'🛡️',t:'Firewall Status',a:'terminal',cmd:'piexed firewall status'},{ic:'🔄',t:'System Status',a:'terminal',cmd:'piexed status'},{ic:'⌨️',t:'Command Palette',a:'cmd'}];
+function showSpotlight(){const s=$('#spotlight');s.classList.add('show');$('#spotInput').focus();renderSpot('');}
+function hideSpotlight(){$('#spotlight').classList.remove('show');}
+function renderSpot(q){const r=$('#spotRes');const f=spotResList.filter(x=>x.t.toLowerCase().includes(q.toLowerCase()));r.innerHTML=f.map(x=>`<div class="r" data-app="${x.a}" data-cmd="${x.cmd||''}"><span class="ic">${x.ic}</span><span>${x.t}</span></div>`).join('')||'<div style="padding:12px;color:var(--muted);">No results</div>';$$('.r',r).forEach(x=>{x.addEventListener('click',()=>{openApp(x.dataset.app);if(x.dataset.cmd){setTimeout(()=>{const inp=document.querySelector('.win[data-app="terminal"] .tinput');if(inp){inp.value=x.dataset.cmd;inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));}},200);}hideSpotlight();});});}
+$('#spotInput').addEventListener('input',e=>renderSpot(e.target.value));
+const cmdList=[{n:'Open Settings',c:'piexed settings',a:'settings'},{n:'Open AEGIS AI',c:'piexed ai',a:'ai'},{n:'Open Terminal',c:'piexed terminal',a:'terminal'},{n:'Open Store',c:'piexed store',a:'store'},{n:'Check Updates',c:'piexed update --check',a:'update'},{n:'Kernel Auto-Patch',c:'piexed patch',a:'update'},{n:'Firewall Status',c:'piexed firewall status',a:'terminal'},{n:'System Status',c:'piexed status',a:'terminal'},{n:'Compatibility',c:'piexed compat status',a:'terminal'},{n:'Open Monitor',c:'',a:'monitor'},{n:'Open Browser',c:'',a:'browser'},{n:'Donate',c:'',a:'donate'}];
+function renderCmd(q){const r=$('#cmdRes');if(!r)return;const f=cmdList.filter(x=>x.n.toLowerCase().includes(q.toLowerCase())||x.c.toLowerCase().includes(q.toLowerCase()));r.innerHTML=f.map(x=>`<div class="r" data-app="${x.a}" data-cmd="${x.c}"><span class="ic">⌘</span><span>${x.n}<br><span style="font-size:11px;color:var(--muted);">${x.c}</span></span></div>`).join('')||'<div style="padding:12px;color:var(--muted);">No results</div>';$$('#cmdRes .r').forEach(x=>{x.addEventListener('click',()=>{openApp(x.dataset.app);if(x.dataset.cmd){setTimeout(()=>{const inp=document.querySelector('.win[data-app="terminal"] .tinput');if(inp){inp.value=x.dataset.cmd;inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));}},250);}});});}
+document.addEventListener('keydown',e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key===' '){e.preventDefault();$('#spotlight').classList.contains('show')?hideSpotlight():showSpotlight();}
+  if(e.key==='Escape'){hideSpotlight();$('#cc').classList.remove('show');$('#nc').classList.remove('show');}
+  if((e.metaKey||e.ctrlKey)&&e.key==='t'){e.preventDefault();openApp('terminal');}
+  if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();openApp('ai');}
+});
+$('#spotlight').addEventListener('click',e=>{if(e.target.id==='spotlight')hideSpotlight();});
+
+// control center
+$('#ccBtn').addEventListener('click',e=>{e.stopPropagation();$('#cc').classList.toggle('show');$('#nc').classList.remove('show');});
+$('#donateBtn').addEventListener('click',()=>openApp('donate'));
+$('#ncBtn').addEventListener('click',e=>{e.stopPropagation();$('#nc').classList.toggle('show');$('#cc').classList.remove('show');});
+document.addEventListener('click',e=>{if(!e.target.closest('#cc')&&!e.target.closest('#ccBtn'))$('#cc').classList.remove('show');if(!e.target.closest('#nc')&&!e.target.closest('#ncBtn'))$('#nc').classList.remove('show');});
+$('#ccDark').addEventListener('click',()=>{$('#ccDark').classList.toggle('on');state.dark=$('#ccDark').classList.contains('on');saveState();});
+
+// context menu
+const ctx=$('#ctx');
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.win'))return;e.preventDefault();ctx.style.left=e.clientX+'px';ctx.style.top=e.clientY+'px';ctx.style.display='block';});
+document.addEventListener('click',()=>ctx.style.display='none');
+$('#appleMenu').addEventListener('click',e=>{e.stopPropagation();ctx.style.left='8px';ctx.style.top='30px';ctx.style.display='block';});
+ctx.querySelectorAll('.item').forEach(it=>{it.addEventListener('click',()=>{const a=it.dataset.a;if(a==='lock'){$('#lock').classList.remove('hide');}if(a==='about'){openApp('about');}if(a==='changebg'){alert('Wallpaper picker (preview)');}ctx.style.display='none';});});
+
+// wifi toggle
+$('#wifiBtn').addEventListener('click',()=>{const s=$('#wifiState');s.textContent=s.textContent==='On'?'Off':'On';s.style.color=s.textContent==='On'?'var(--green)':'var(--muted)';});
+
+// AEGIS Shield helpers
+let threats=[];
+window.addThreat=function(){
+  const t={name:'Simulated trojan sample #'+(threats.length+1), sev:'High', action:'Quarantined'};
+  threats.push(t);
+  const list=document.getElementById('threatList');
+  if(list){list.innerHTML=threats.map(x=>`<div class="row"><div class="lbl">${x.name}</div><div class="val" style="color:#ff5f57">${x.sev} · ${x.action}</div></div>`).join('');}
+  // bump score
+  const sc=document.getElementById('shScore');if(sc)sc.textContent=Math.max(60,98-threats.length*6);
+};
+window.clearThreats=function(){threats=[];const list=document.getElementById('threatList');if(list)list.innerHTML='<div style="color:var(--muted);font-size:13px;margin-bottom:10px;">No active threats. System clean.</div>';const sc=document.getElementById('shScore');if(sc)sc.textContent='98';};
+window.addIncident=function(){
+  const list=document.getElementById('incList');if(!list)return;
+  const d=document.createElement('div');d.textContent=new Date().toISOString()+' · test event logged · hash '+Math.random().toString(16).slice(2,10);
+  list.appendChild(d);list.scrollTop=list.scrollHeight;
+};
+window.exportIncidents=function(){alert('Incident log exported (preview).');};
+let overrides=[];
+window.newOverride=function(tier){
+  if(tier==='breakglass' && !confirm('BREAK-GLASS requires 2FA. Approve in preview?')){return;}
+  const reason=tier==='breakglass'?prompt('Written reason (min 10 chars):',''):' (optional)';
+  if(tier==='breakglass' && (!reason || reason.length<10)){alert('Reason must be at least 10 characters.');return;}
+  const o={id:Math.random().toString(16).slice(2,8), tier:tier, control:'EDR', scope:'app:preview', created:new Date().toISOString(), expires: tier==='controlled'? new Date(Date.now()+3600000).toISOString() : 'manual', reason:reason||''};
+  overrides.push(o);
+  renderOverrides();
+  addIncidentLine('OVERRIDE '+tier.toUpperCase()+' '+o.id+' created · '+o.control+' · '+o.scope);
+  const st=document.getElementById('ovStatus');if(st)st.textContent=tier==='breakglass'?'BREAK-GLASS active: persistent banner shown until revert.':'CONTROLLED override active; auto-expires in 1h.';
+};
+window.revokeOverride=function(id){
+  overrides=overrides.filter(o=>o.id!==id);
+  renderOverrides();
+  addIncidentLine('OVERRIDE revoked '+id);
+  const st=document.getElementById('ovStatus');if(st)st.textContent='Override revoked. Control restored to HARDENED.';
+};
+window.revokeAllOverrides=function(){
+  const n=overrides.length; overrides=[]; renderOverrides();
+  addIncidentLine('ALL overrides revoked ('+n+')');
+  const st=document.getElementById('ovStatus');if(st)st.textContent='All overrides revoked.';
+};
+function renderOverrides(){
+  const list=document.getElementById('ovList');if(!list)return;
+  if(!overrides.length){list.innerHTML='<div>No active overrides. System hardened.</div>';return;}
+  list.innerHTML=overrides.map(o=>`<div style="margin-bottom:6px;">${o.id} · ${o.tier.toUpperCase()} · ${o.control} · ${o.scope} · ${o.expires==='manual'?'manual revert':('expires '+new Date(o.expires).toLocaleTimeString())} <button onclick="revokeOverride('${o.id}')" style="background:rgba(255,255,255,0.1);border:none;color:#fff;padding:2px 8px;border-radius:6px;cursor:pointer;margin-left:6px;">Revoke</button></div>`).join('');
+}
+function addIncidentLine(text){
+  const list=document.getElementById('incList');if(!list)return;
+  const d=document.createElement('div');d.textContent=new Date().toISOString()+' · '+text+' · hash '+Math.random().toString(16).slice(2,10);
+  list.appendChild(d);list.scrollTop=list.scrollHeight;
+}
+
+// AI
+async function sendAI(){
+  const inp=$('#aiInput');if(!inp)return;const v=inp.value.trim();if(!v)return;
+  const msgs=$('#aiMsgs');const u=document.createElement('div');u.className='msg user';u.textContent=v;msgs.appendChild(u);
+  inp.value='';msgs.scrollTop=msgs.scrollHeight;
+  const loading=document.createElement('div');loading.className='msg ai';loading.textContent='Thinking…';msgs.appendChild(loading);msgs.scrollTop=msgs.scrollHeight;
+  try{
+    const res=await fetch('https://text.pollinations.ai/'+encodeURIComponent(v));
+    const text=await res.text();
+    loading.textContent=text||'No response.';
+  }catch(err){
+    loading.textContent='AEGIS AI: network unavailable in preview. (Offline mode: I can still help with OS questions.)';
+  }
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+// update
+function renderUpdate(el){
+  const p=$('#updPanel',el)||$('#updInner',el);if(!p)return;
+  p.innerHTML=`<div class="status"><div class="v" id="updStatus">Up to date</div><div class="d" id="updDetail">AEGIS-OS · Last checked just now</div></div>
+  <div class="row"><div class="lbl">Automatic updates</div><div class="toggle ${state.autoUpdate?'on':''}" data-k="autoUpdate" id="auToggle"></div></div>
+  <div class="row"><div class="lbl">Kernel auto-patch</div><div class="toggle ${state.autoPatch?'on':''}" data-k="autoPatch" id="apToggle"></div></div>
+  <div class="row"><div class="lbl">Security patches</div><div class="toggle on" data-k="secPatch" id="spToggle"></div></div>
+  <button class="btn" onclick="checkUpdates()" style="margin-top:14px;background:var(--accent);border:none;color:#fff;padding:10px 18px;border-radius:10px;cursor:pointer;font-weight:600;">Check for Updates</button>
+  <div id="updLog" style="margin-top:14px;font-size:12px;color:var(--muted);"></div>`;
+  attachToggles(el);
+}
+window.checkUpdates=function(){
+  const log=document.getElementById('updLog');if(log)log.textContent='Checking…';
+  setTimeout(()=>{const s=document.getElementById('updStatus');if(s)s.textContent='Up to date';const d=document.getElementById('updDetail');if(d)d.textContent='AEGIS-OS · Last checked '+new Date().toLocaleTimeString();if(log)log.textContent='No new updates. Kernel auto-patch: active. Firewall: up to date.';},1200);
+};
+
+// music
+let trackIdx=0;const tracks=['AEGIS Theme','Aurora','Midnight'];let playing=false;
+window.togglePlay=function(){playing=!playing;const b=document.getElementById('playBtn');if(b)b.textContent=playing?'⏸':'⏯';};
+window.nextTrack=function(){trackIdx=(trackIdx+1)%tracks.length;const t=document.getElementById('trackName');if(t)t.textContent=tracks[trackIdx];};
+window.prevTrack=function(){trackIdx=(trackIdx-1+tracks.length)%tracks.length;const t=document.getElementById('trackName');if(t)t.textContent=tracks[trackIdx];};
+window.emptyTrash=function(){alert('Trash emptied (preview)');};
+
+// browser
+window.navBrowser=function(d){};
+window.loadUrl=function(u){const c=document.getElementById('browserContent');if(c)c.innerHTML=`<h2>Loading ${u}…</h2><p style="color:var(--muted);margin-top:8px;">(Preview mode: external sites not loaded.)</p>`;};
+
+// notes switching
+// handled in initApp
+
+// open finder after boot
+setTimeout(()=>openApp('finder'),1600);
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+# AEGIS-OS — pf ruleset: AEGIS-Enterprise profile
+# Multi-node cluster. Each tenant has its own jail + ZFS dataset + audit log.
+# Inter-node traffic is restricted to the cluster table. Public ingress only
+# through Cloudflare Tunnel or the load balancer VIP.
+
+set skip on lo0
+set block-policy drop
+set loginterface egress
+set limit states 1000000
+set limit src-nodes 200000
+set syncookies always
+
+scrub in all fragment reassemble
+scrub out all random-id max-mss 1440
+
+table <bruteforce> persist
+table <tarpit> persist
+table <geo_block> persist file "/etc/pf.geoip.block"
+table <crowdsec_banned> persist file "/var/db/crowdsec/pf_bouncer.txt"
+table <admin_nets> persist file "/etc/pf.admins"
+table <cluster_nodes> persist file "/etc/pf.cluster"
+
+block in quick from <geo_block>
+block in quick from <crowdsec_banned>
+block in quick from <bruteforce> to any port { 22, 80, 443, 8443 }
+
+block all
+
+# Outbound: DNS, NTP, HTTPS, Vault, R2 backups, SIEM forward, OIDC.
+pass out quick proto udp from any to any port { 53, 123, 443 } keep state
+pass out quick proto tcp from any to any port { 53, 80, 443, 1514, 7844, 8200, 8443 } keep state
+pass out quick proto icmp all keep state
+
+# Admin SSH: bastion/admin nets only, rate limited.
+pass in quick on egress proto tcp from <admin_nets> to (egress) port 22 \
+    flags S/SA keep state (max-src-conn 4, max-src-conn-rate 6/60, \
+    overload <bruteforce> flush global)
+
+# Cluster mesh: WireGuard + per-tenant reverse proxy + Wazuh + etcd-like sync.
+pass in quick on egress proto udp from <cluster_nodes> to (egress) port 51820 keep state
+pass in quick on egress proto tcp from <cluster_nodes> to (egress) \
+    port { 1514, 1515, 55000, 8443, 9000 } keep state
+
+# Keycloak SSO + Wazuh dashboards: admin nets only (or via CF Access).
+pass in quick on egress proto tcp from <admin_nets> to (egress) \
+    port { 8443, 5601 } flags S/SA keep state (max-src-conn 50, max-src-conn-rate 30/60, \
+    overload <bruteforce> flush global)
+
+# Tenant HTTP services: only through cluster LB (10.0.0.0/8) or CF tunnel.
+table <tenant_lb> const { 10.0.0.0/8 }
+pass in quick on egress proto tcp from <tenant_lb> to (egress) port { 80, 443, 8080, 8443 } keep state
+
+pass in quick proto icmp from any to (egress) icmp-type { echoreq } \
+    keep state (max-pkt-rate 5/10)
+
+pass in quick from <tarpit> to any keep state (tcp.established 0)

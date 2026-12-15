@@ -1,0 +1,19 @@
+# AEGIS-Desktop package bundle (x86_64/ARM64, budget <400 MB idle RAM)
+sudo doas
+ca_root_nss curl
+python3
+xorg xfce lightdm
+firefox
+thunderbird vlc
+piexed-fw piexed-update piexed-kpatch piexed-settings piexed-ai piexed-terminal piexed-store piexed-cmd
+wazuh-agent
+crowdsec
+fail2ban
+suricata
+yara
+clamav
+aide
+osquery
+tpm2-tools tpm2-tss
+libfido2 pam_u2f
+lynis

@@ -1,0 +1,6 @@
+# Piexed OS - Desktop profile (default)
+# Imports piexed-default-packages.txt
+# Add desktop extras here.
+xfce lightdm firefox thunderbird vlc gimp libreoffice
+piexed-settings piexed-ai piexed-terminal piexed-store piexed-cmd
+piexed-fw piexed-update piexed-kpatch

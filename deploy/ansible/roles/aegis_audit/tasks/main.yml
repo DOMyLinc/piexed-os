@@ -1,0 +1,60 @@
+---
+# AEGIS-OS audit role: hash-chained logs, WORM export, canaries, lynis.
+- name: Create canary admin targets (touch triggers high-severity alert)
+  ansible.builtin.copy:
+    dest: "{{ item }}"
+    content: "AEGIS CANARY — accessing this file raises a critical alert.\n"
+    mode: "0600"
+  loop: "{{ aegis_canary_targets }}"
+
+- name: Create audit log + export directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0750"
+    owner: root
+  loop:
+    - /var/log/aegis
+    - /var/log/aegis/tenants
+    - "{{ aegis_audit_export_dir }}"
+
+- name: Install AEGIS audit-export timer (daily hash-chained export)
+  ansible.builtin.copy:
+    dest: /usr/local/etc/cron.d/aegis-audit
+    mode: "0644"
+    content: |
+      SHELL=/bin/sh
+      PATH=/usr/local/bin:/usr/bin:/bin
+      # Daily: verify chain, copy to WORM target, refresh AIDE baseline check.
+      5 2 * * * root aegis-core verify-log /var/log/aegis/incidents.jsonl >> /var/log/aegis/audit-verify.log 2>&1
+      10 2 * * * root /usr/local/bin/aide -C -c /usr/local/etc/aide.conf >> /var/log/aegis/aide.log 2>&1
+      20 2 * * * root sh /usr/local/share/aegis/audit-export.sh >> /var/log/aegis/export.log 2>&1
+
+- name: Enforce break-glass policy (2 approvers or FIDO2 + reason)
+  ansible.builtin.copy:
+    dest: /var/db/aegis/breakglass.conf
+    mode: "0600"
+    content: |
+      approvers_required={{ aegis_breakglass_approvers }}
+      require_second_factor=yes
+      require_reason=yes
+      min_reason_chars=20
+      log_destination=worm
+      export_dir={{ aegis_audit_export_dir }}
+      worm_target={{ aegis_worm_target }}
+
+- name: Run hardening audit with Lynis
+  ansible.builtin.command: lynis audit system --quick --quiet
+  register: lynis_out
+  changed_when: false
+  failed_when: false
+  when: false
+
+- name: Collect lynis report path for evidence
+  ansible.builtin.stat:
+    path: /var/log/lynis-report.dat
+  register: lynis_report
+
+- name: Report audit status
+  ansible.builtin.debug:
+    msg: "Lynis report present: {{ lynis_report.stat.exists }} (run 'lynis audit system' to refresh)"

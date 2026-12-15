@@ -1,0 +1,50 @@
+# AEGIS-OS — pf ruleset: AEGIS-Pi profile
+# Install: cp config/pf/pf.conf.pi /etc/pf.conf && pfctl -f /etc/pf.conf
+# Deny-all inbound. Rate limits + GeoIP + CrowdSec bouncer + tarpit.
+
+set skip on lo0
+set block-policy drop
+set loginterface egress
+set limit states 100000
+set limit src-nodes 20000
+set syncookies always
+
+scrub in all fragment reassemble
+scrub out all random-id max-mss 1440
+
+table <bruteforce> persist
+table <tarpit> persist
+table <geo_block> persist file "/etc/pf.geoip.block"
+table <crowdsec_banned> persist file "/var/db/crowdsec/pf_bouncer.txt"
+
+# Block list first: known-bad sources get tarpitted, not answered.
+block in quick from <geo_block>
+block in quick from <crowdsec_banned>
+block in quick from <bruteforce> to any port 22
+
+# Default deny inbound.
+block all
+
+# Outbound: Pi needs DHCP, DNS, NTP, HTTPS for signed updates only.
+pass out quick proto udp from any to any port 67
+pass out quick proto udp from any to any port 53
+pass out quick proto tcp from any to any port 53
+pass out quick proto udp from any to any port { 123, 51820 }
+pass out quick proto tcp from any to any port { 80, 443 } keep state
+pass out quick proto icmp all keep state
+
+# Inbound SSH: key-only, rate limited, overload -> tarpit.
+pass in quick on egress proto tcp from any to (egress) port 22 \
+    flags S/SA keep state (max-src-conn 6, max-src-conn-rate 6/60, \
+    overload <bruteforce> flush global)
+
+# ICMP: limited.
+pass in quick proto icmp from any to (egress) icmp-type { echoreq } \
+    keep state (max-pkt-rate 5/10)
+
+# Tarpit rule: traffic from overloaded table is silently held.
+pass in quick from <tarpit> to any keep state (tcp.established 0)
+
+# Wazuh agent to manager (TLS 1514) on LAN only.
+table <wazuh_mgr> const { 192.168.1.10 }
+pass out quick proto tcp from any to <wazuh_mgr> port 1514 keep state
