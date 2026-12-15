@@ -1,12 +1,12 @@
 # Piexed OS - Aspirational Specification
 
-> **Status:** This document describes ideas and proposed behavior, not verified
-> features or a delivery commitment. The current repository scripts target
-> Ubuntu 22.04 Linux on amd64; they do not build a FreeBSD operating system.
-> Security controls, resource requirements, applications, and hardware support
-> described below must not be assumed to exist or work in a generated image.
-> See [the security review](docs/SECURITY.md) and [project guide](docs/README.md)
-> for the current implementation status.
+> **Status:** This is a legacy Ubuntu-era aspirational specification, not the
+> current product architecture. The current project direction is FreeBSD
+> 14-STABLE and is developed on the
+> [`freebuff/6909c053aae4909729d75d0c` branch](https://github.com/DOMyLinc/piexed-os/tree/freebuff/6909c053aae4909729d75d0c).
+> Use that branch's architecture, build, compatibility, and limits documents
+> for current FreeBSD behavior. This document's Linux-specific features and
+> resource claims do not describe the FreeBSD implementation.
 
 ## 1. Project Overview
 

@@ -3,113 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Piẻxed OS is an early-stage Ubuntu-based Linux distribution project.">
-  <title>Piẻxed OS | An open Linux project</title>
+  <meta name="description" content="Piexed AEGIS OS is a FreeBSD 14-STABLE-based operating system in development.">
+  <link rel="canonical" href="https://domylinc.github.io/">
+  <meta http-equiv="refresh" content="2;url=https://domylinc.github.io/">
+  <title>Piexed AEGIS OS | FreeBSD-based</title>
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b1020;
-      --panel: #151d31;
-      --text: #edf2ff;
-      --muted: #b1bdd4;
-      --accent: #ff657a;
-      --teal: #63d4c2;
-      --border: #2b3853;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: radial-gradient(ellipse at 50% 0, #263251 0, var(--bg) 48rem);
-      color: var(--text);
-      font: 16px/1.65 system-ui, sans-serif;
-    }
-    a { color: var(--teal); }
-    a:focus-visible, .button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    header, main, footer { width: min(1080px, calc(100% - 2rem)); margin: auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.25rem 0; }
-    .brand { color: var(--text); font-weight: 750; font-size: 1.25rem; text-decoration: none; }
-    nav { display: flex; flex-wrap: wrap; gap: 1.1rem; }
-    nav a { text-decoration: none; }
-    .hero { padding: 5rem 0 3rem; max-width: 760px; }
-    .eyebrow { color: var(--teal); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    h1 { font-size: clamp(2.6rem, 8vw, 5rem); line-height: 1.05; margin: .5rem 0 1.25rem; }
-    h2 { font-size: clamp(1.7rem, 5vw, 2.4rem); line-height: 1.2; }
-    h3 { margin-top: 0; }
-    p { color: var(--muted); }
-    .notice { border-left: 4px solid var(--accent); background: #291a2b; padding: 1rem 1.2rem; border-radius: .5rem; }
-    .actions { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.5rem 0; }
-    .button { display: inline-block; padding: .8rem 1.1rem; border-radius: .6rem; color: #101524; background: var(--teal); font-weight: 750; text-decoration: none; }
-    .button.secondary { color: var(--text); background: var(--panel); border: 1px solid var(--border); }
-    section { padding: 2rem 0; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
-    .card { padding: 1.3rem; border: 1px solid var(--border); border-radius: .8rem; background: var(--panel); }
-    .card p { margin-bottom: 0; }
-    footer { border-top: 1px solid var(--border); margin-top: 2rem; padding: 1.5rem 0 3rem; }
-    @media (max-width: 620px) { header { align-items: flex-start; flex-direction: column; } .hero { padding-top: 3rem; } }
+    body { max-width: 760px; margin: 12vh auto; padding: 0 1.5rem; background: #101522; color: #f4f6fb; font: 1.1rem/1.7 system-ui, sans-serif; }
+    a { color: #77d2c5; }
+    .notice { padding: 1.2rem; border: 1px solid #39465e; border-radius: .8rem; background: #171e2d; }
   </style>
 </head>
 <body>
-  <header>
-    <a class="brand" href="index.html">Piẻxed OS</a>
-    <nav aria-label="Main navigation">
-      <a href="docs.html">Documentation</a>
-      <a href="donation.html">Support</a>
-      <a href="https://github.com/DOMyLinc/piexed-os">Source code</a>
-    </nav>
-  </header>
   <main>
-    <section class="hero">
-      <div class="eyebrow">Open source · early-stage</div>
-      <h1>A Linux project built in the open.</h1>
-      <p>Piẻxed OS is an experimental desktop and server distribution project. The current build recipes target Ubuntu 22.04 Linux on amd64—not FreeBSD.</p>
-      <div class="actions">
-        <a class="button" href="docs.html">Read the project guide</a>
-        <a class="button secondary" href="https://github.com/DOMyLinc/piexed-os">Explore the source</a>
-      </div>
-      <div class="notice"><strong>Honest status:</strong> no verified, bootable release image is available yet. Existing scripts and installers have security and reliability issues. Do not install generated images on a computer or server with important data.</div>
-    </section>
-
-    <section aria-labelledby="project-title">
-      <h2 id="project-title">What is in the repository?</h2>
-      <div class="grid">
-        <article class="card">
-          <h3>Ubuntu-based build recipes</h3>
-          <p>Scripts use Ubuntu packages and debootstrap to assemble experimental desktop and server environments. Build success does not prove an image is bootable.</p>
-        </article>
-        <article class="card">
-          <h3>Desktop and utility prototypes</h3>
-          <p>XFCE configuration, branding, system utilities, and a GTK app-store prototype are present. Their behavior and hardware support are not yet comprehensively tested.</p>
-        </article>
-        <article class="card">
-          <h3>Security work in progress</h3>
-          <p>Some recipes reference tools such as UFW and fail2ban, but default accounts and service settings need remediation. Review the published security notes before running code.</p>
-        </article>
-      </div>
-    </section>
-
-    <section aria-labelledby="server-title">
-      <h2 id="server-title">Server edition</h2>
-      <p>The server build is experimental and not suitable for internet-facing or production systems. It is intended to remain fully free, with all features available to everyone. Optional donations do not unlock software or buy support.</p>
-      <a href="docs.html#server">Read server status and safety notes</a>
-    </section>
-
-    <section aria-labelledby="download-title">
-      <h2 id="download-title">Downloads</h2>
-      <p>There is no verified install image to recommend today. Follow the source and build status on GitHub; treat workflow artifacts as experimental, not official releases.</p>
-      <div class="actions">
-        <a class="button secondary" href="https://github.com/DOMyLinc/piexed-os/releases">Check releases</a>
-        <a class="button secondary" href="https://github.com/DOMyLinc/piexed-os/actions">View build activity</a>
-      </div>
-    </section>
-
-    <section aria-labelledby="support-title">
-      <h2 id="support-title">Support, only if you want to</h2>
-      <p>Piẻxed OS is free. If you choose to support development, $10 USD is a suggested one-time contribution—not a price. Any amount, including no contribution, is welcome.</p>
-      <a class="button" href="donation.html">Optional donation methods</a>
-    </section>
+    <h1>Piexed AEGIS OS</h1>
+    <p>FreeBSD 14-STABLE-based operating system with the AEGIS security stack in development.</p>
+    <div class="notice">
+      <p>The current project homepage is <a href="https://domylinc.github.io/">domylinc.github.io</a>. The FreeBSD implementation lives on the <a href="https://github.com/DOMyLinc/piexed-os/tree/freebuff/6909c053aae4909729d75d0c">development branch</a>.</p>
+      <p>Firewall, jails, storage encryption, audit, and AEGIS monitoring components are under development. The latest end-to-end build workflow has not completed successfully; these controls are not independently certified.</p>
+      <p><a href="https://github.com/DOMyLinc/piexed-os/blob/freebuff/6909c053aae4909729d75d0c/docs/BUILD.md">Build guide</a> · <a href="https://github.com/DOMyLinc/piexed-os/blob/freebuff/6909c053aae4909729d75d0c/docs/LIMITS.md">Limits and status</a> · <a href="donation.html">Optional donations</a></p>
+    </div>
   </main>
-  <footer>
-    <p>Open source project · Ubuntu-based prototype · <a href="docs.html">Documentation</a> · <a href="https://github.com/DOMyLinc/piexed-os/issues">Issues</a></p>
-  </footer>
 </body>
 </html>

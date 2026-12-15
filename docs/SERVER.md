@@ -1,9 +1,13 @@
-# Experimental server edition
+# Legacy Ubuntu server recipe and FreeBSD server profile
 
-The server build is implemented by [`../scripts/build-server.sh`](../scripts/build-server.sh).
-It targets an Ubuntu 22.04 Jammy amd64 chroot; it is not a FreeBSD server
-distribution. Its generated image has not been verified as bootable or safe to
-deploy.
+The current FreeBSD server profile is developed on the
+[`freebuff/6909c053aae4909729d75d0c` branch](https://github.com/DOMyLinc/piexed-os/tree/freebuff/6909c053aae4909729d75d0c);
+see its [server build guide](https://github.com/DOMyLinc/piexed-os/blob/freebuff/6909c053aae4909729d75d0c/docs/BUILD.md)
+and [cloud notes](https://github.com/DOMyLinc/piexed-os/blob/freebuff/6909c053aae4909729d75d0c/docs/CLOUD.md).
+
+The `scripts/build-server.sh` in this `main` branch is a **separate legacy
+Ubuntu 22.04 recipe**, not the FreeBSD server edition. Its generated image has
+not been verified as bootable or safe to deploy.
 
 ## Included in the build recipe
 
@@ -12,7 +16,7 @@ including OpenSSH, Nginx, Apache, MariaDB, PostgreSQL, PHP, Redis, UFW,
 fail2ban, and monitoring utilities. Package installation in a recipe does not
 mean each service is configured, secured, or appropriate for your workload.
 
-## Important security warning
+## Important warning for the legacy Ubuntu recipe
 
 **Do not install this build on an internet-facing or production server.** The
 current script creates a known `piexed` / `piexed` password and passwordless

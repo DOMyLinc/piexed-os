@@ -1,9 +1,16 @@
-# Piẻxed OS project guide
+# Legacy Ubuntu prototype guide
 
-Piẻxed OS is an early-stage **Ubuntu-based Linux** project. The scripts currently
-target Ubuntu 22.04 (Jammy) and amd64. Despite earlier project copy, this is not
-a FreeBSD distribution. Build output, installer behavior, security controls, and
-hardware support have not been independently verified.
+This guide documents the legacy Ubuntu prototype on the repository's `main`
+branch; it is not the build guide for the current project direction. The
+FreeBSD 14-STABLE implementation, installer, security stack, and build steps
+are on the
+[`freebuff/6909c053aae4909729d75d0c` development branch](https://github.com/DOMyLinc/piexed-os/tree/freebuff/6909c053aae4909729d75d0c).
+Start with that branch's [build guide](https://github.com/DOMyLinc/piexed-os/blob/freebuff/6909c053aae4909729d75d0c/docs/BUILD.md),
+[security matrix](https://github.com/DOMyLinc/piexed-os/blob/freebuff/6909c053aae4909729d75d0c/docs/SECURITY_MATRIX.md),
+and [limits](https://github.com/DOMyLinc/piexed-os/blob/freebuff/6909c053aae4909729d75d0c/docs/LIMITS.md).
+The FreeBSD work is still in development: its latest end-to-end workflow has
+not completed successfully, and its sample evidence is illustrative rather
+than a real device test.
 
 ## Contents
 
@@ -18,14 +25,14 @@ hardware support have not been independently verified.
 
 ## 1. Understand the project status
 
-The repository contains scripts for building Ubuntu chroots, desktop/server
+The legacy `main` branch contains scripts for building Ubuntu chroots, desktop/server
 packages, system tools, and an experimental installer. The GitHub Actions
 workflow creates a filesystem image archive named `.iso`; it does not currently
 set up the bootloader/live-ISO structure needed to establish that the artifact
 is a bootable installer. No download should be described as a tested release
 until it has been boot-tested and reviewed.
 
-The scripts also contain known insecure defaults, including the `piexed` /
+The legacy scripts also contain known insecure defaults, including the `piexed` /
 `piexed` account, passwordless sudo, desktop autologin, and enabled SSH. Read
 the [security review](SECURITY.md) before running them. Never use these images
 on a production host or a computer with important data.
@@ -66,7 +73,7 @@ before beginning.
 
 ## 3. Review the build scripts
 
-The desktop master script currently assumes fixed `/workspace/piexed-os`
+The legacy desktop master script assumes fixed `/workspace/piexed-os`
 directories and uses `sudo`, `debootstrap`, and chroot package installation.
 The Makefile's `build` target invokes it. Before building, check that the script
 paths match your environment; a successful command alone does not mean the

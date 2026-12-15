@@ -1,12 +1,16 @@
 # Security review and known limitations
 
-**Review status: prototype only; not safe for production use.** This is a
-source-level review of selected build, installer, security, and website files.
-It is not a penetration test, a complete line-by-line audit, or proof that
-security features work. No generated image has been boot-tested as part of this
-review.
+**Scope:** This review covers selected legacy Ubuntu build, installer, and
+security files on the repository's `main` branch. It does not cover the
+FreeBSD 14-STABLE implementation on the
+[`freebuff/6909c053aae4909729d75d0c` branch](https://github.com/DOMyLinc/piexed-os/tree/freebuff/6909c053aae4909729d75d0c).
+The FreeBSD branch has its own security design and tests, but no independent
+security certification. Its
+[phase-evidence file](https://github.com/DOMyLinc/piexed-os/blob/freebuff/6909c053aae4909729d75d0c/docs/PHASE1_EVIDENCE.md)
+labels sample output illustrative; its latest end-to-end CI workflow did not
+complete successfully. This review is not a full audit or penetration test.
 
-## Critical issues to resolve before any public install image
+## Critical issues in legacy `main`
 
 1. **Shared, known credentials and automatic login.** Multiple build scripts
    set `piexed` / `piexed` as the password, enable passwordless sudo, and enable
