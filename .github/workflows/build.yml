@@ -1,150 +1,105 @@
-# Piẻxed OS - Build ISO
-name: Build Piẻxed OS ISO
+name: Build and release Piẻxed OS
 
 on:
+  pull_request:
+    branches: [main]
   push:
-    branches: [main, master]
-    tags:
-      - 'v*'
+    branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version number (e.g. 1.0.1)'
+        description: "Version number (for example 1.2.0)"
         required: false
-        default: '1.0.1'
+        type: string
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+permissions:
+  contents: read
+
+concurrency:
+  group: iso-build-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     timeout-minutes: 180
+    outputs:
+      version: ${{ steps.version.outputs.value }}
     steps:
-      - name: Set version
-        id: set_version
+      - uses: actions/checkout@v4
+
+      - name: Determine build version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          VERSION="${{ github.event.inputs.version }}"
-          if [ -z "$VERSION" ]; then
-            VERSION="${GITHUB_REF#refs/tags/v}"
-            VERSION="${VERSION:-1.0.0}"
+          version="$INPUT_VERSION"
+          if [[ -z "$version" ]]; then
+            if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+              version="${GITHUB_REF_NAME#v}"
+            else
+              version="0.0.0+${GITHUB_SHA::7}"
+            fi
           fi
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "Building Piẻxed OS version: $VERSION"
+          if [[ ! "$version" =~ ^[0-9A-Za-z][0-9A-Za-z.+_-]{0,63}$ ]]; then
+            echo "Invalid version: $version" >&2
+            exit 1
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Install build deps
+      - name: Install ISO build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools rsync curl wget
+          sudo apt-get install -y \
+            debootstrap \
+            grub-efi-amd64-bin \
+            grub-pc-bin \
+            mtools \
+            squashfs-tools \
+            xorriso
 
-      - name: Create directories
+      - name: Build bootable live ISO
+        run: sudo bash scripts/build-iso.sh "${{ steps.version.outputs.value }}"
+
+      - name: Package release files
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
         run: |
-          mkdir -p output workspace/{chroot,image,efi,squashfs}
+          set -euo pipefail
+          iso="dist/piexed-os-${VERSION}-amd64.iso"
+          package="dist/piexed-os-${VERSION}-amd64.tar.gz"
+          printf 'Piẻxed OS %s\nArchitecture: amd64\nBase: Ubuntu 22.04 LTS\n' "$VERSION" > dist/BUILDINFO.txt
+          (cd dist && sha256sum "$(basename "$iso")" > SHA256SUMS)
+          tar -czf "$package" -C dist \
+            "$(basename "$iso")" SHA256SUMS BUILDINFO.txt
+          (cd dist && sha256sum "$(basename "$iso")" "$(basename "$package")" > RELEASE-SHA256SUMS)
 
-      - name: Bootstrap Ubuntu
-        run: |
-          cd workspace
-          sudo debootstrap --arch=amd64 --variant=minbase jammy chroot http://archive.ubuntu.com/ubuntu/
-
-      - name: Configure base system
-        run: |
-          echo "piexed-os" | sudo tee workspace/chroot/etc/hostname
-          printf 'deb http://archive.ubuntu.com/ubuntu jammy main restricted universe multiverse\ndeb http://archive.ubuntu.com/ubuntu jammy-updates main restricted universe multiverse\n' | sudo tee workspace/chroot/etc/apt/sources.list
-
-      - name: Install core packages
-        run: |
-          sudo chroot workspace/chroot /bin/bash -c "
-            export DEBIAN_FRONTEND=noninteractive
-            apt-get update
-            apt-get install -y --no-install-recommends \
-              ubuntu-standard \
-              linux-image-generic \
-              systemd \
-              network-manager \
-              lightdm \
-              xfce4 \
-              xfce4-goodies \
-              vim \
-              sudo \
-              openssh-server \
-              curl \
-              wget \
-              git \
-              gparted \
-              htop \
-              neofetch \
-              firefox \
-              systemd-sysv
-          "
-
-      - name: Create piexed user
-        run: |
-          sudo chroot workspace/chroot /bin/bash -c "
-            useradd -m -s /bin/bash piexed
-            echo 'piexed:piexed' | chpasswd
-            echo 'piexed ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/piexed
-          "
-
-      - name: Configure LightDM
-        run: |
-          sudo mkdir -p workspace/chroot/etc/lightdm
-          printf '[LightDM]\nautologin-user=piexed\nuser-session=xfce\ngreeter-session=lightdm-gtk-greeter\n' | sudo tee -a workspace/chroot/etc/lightdm/lightdm.conf
-
-      - name: Create version file
-        run: |
-          VERSION="${{ steps.set_version.outputs.version }}"
-          printf 'PIEXED_VERSION="%s"\nPIEXED_CODENAME="Professional Edition"\n' "$VERSION" | sudo tee workspace/chroot/etc/piexed-version
-
-      - name: Create system tools
-        run: |
-          printf '#!/bin/bash\necho "============================================"\necho "    Piẻxed OS - System Info"\necho "============================================"\ncat /etc/piexed-version 2>/dev/null || echo "Version: 1.0.0"\necho "Kernel: $(uname -r)"\necho "============================================"\n' | sudo tee workspace/chroot/usr/local/bin/piexed-info
-          sudo chmod +x workspace/chroot/usr/local/bin/piexed-info
-
-      - name: Copy chroot to image
-        run: |
-          cd workspace
-          sudo rsync -a --delete --exclude='/proc/*' --exclude='/sys/*' --exclude='/dev/*' --exclude='/run/*' chroot/ image/
-
-      - name: Create SquashFS
-        run: |
-          cd workspace
-          sudo mksquashfs image squashfs/filesystem.squashfs -noappend -comp xz -b 1M
-
-      - name: Create ISO
-        run: |
-          mkdir -p output
-          cd workspace
-          sudo xorriso -as mkisofs \
-            -iso-level 3 \
-            -full-iso9660-filenames \
-            -volid "PIEXED_OS_${{ steps.set_version.outputs.version }}" \
-            -appid "Piẻxed OS" \
-            -publisher "Piẻxed OS" \
-            -output "${{ github.workspace }}/output/piexed-os.iso" \
-            -boot-info-table \
-            .
-
-      - name: Upload ISO
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: piexed-os-iso
-          path: ${{ github.workspace }}/output/piexed-os.iso
+          name: piexed-os-${{ steps.version.outputs.value }}
+          path: dist/
+          if-no-files-found: error
           retention-days: 30
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/v')
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
         with:
-          files: ${{ github.workspace }}/output/piexed-os.iso
-          name: Piẻxed OS v${{ steps.set_version.outputs.version }} ISO
-          body: |
-            Piẻxed OS Professional Edition ISO v${{ steps.set_version.outputs.version }}
-            
-            Download and install!
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: piexed-os-${{ needs.build.outputs.version }}
+          path: dist
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Piẻxed OS v${{ needs.build.outputs.version }}
+          generate_release_notes: true
+          files: |
+            dist/piexed-os-${{ needs.build.outputs.version }}-amd64.iso
+            dist/piexed-os-${{ needs.build.outputs.version }}-amd64.tar.gz
+            dist/RELEASE-SHA256SUMS
