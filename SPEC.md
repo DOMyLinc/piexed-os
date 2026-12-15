@@ -1,4 +1,12 @@
-# Piexed OS - Specification Document
+# Piexed OS - Aspirational Specification
+
+> **Status:** This document describes ideas and proposed behavior, not verified
+> features or a delivery commitment. The current repository scripts target
+> Ubuntu 22.04 Linux on amd64; they do not build a FreeBSD operating system.
+> Security controls, resource requirements, applications, and hardware support
+> described below must not be assumed to exist or work in a generated image.
+> See [the security review](docs/SECURITY.md) and [project guide](docs/README.md)
+> for the current implementation status.
 
 ## 1. Project Overview
 

@@ -1,229 +1,122 @@
-# Piẻxed OS Documentation
+# Piẻxed OS project guide
 
-## Overview
+Piẻxed OS is an early-stage **Ubuntu-based Linux** project. The scripts currently
+target Ubuntu 22.04 (Jammy) and amd64. Despite earlier project copy, this is not
+a FreeBSD distribution. Build output, installer behavior, security controls, and
+hardware support have not been independently verified.
 
-Piẻxed OS is a lightweight, professional Linux-based operating system optimized for low-end hardware. Based on Ubuntu 22.04 LTS, it provides a macOS-inspired interface with strawberry branding.
+## Contents
 
-## System Requirements
+- [1. Understand the project status](#1-understand-the-project-status)
+- [2. Prepare a safe build environment](#2-prepare-a-safe-build-environment)
+- [3. Review the build scripts](#3-review-the-build-scripts)
+- [4. Build and inspect an image](#4-build-and-inspect-an-image)
+- [5. Test only in a disposable virtual machine](#5-test-only-in-a-disposable-virtual-machine)
+- [6. Server edition](SERVER.md)
+- [7. Security review and known blockers](SECURITY.md)
+- [8. Get help and contribute](#8-get-help-and-contribute)
 
-| Component | Minimum | Recommended |
-|-----------|---------|-------------|
-| RAM | 1 GB | 2 GB |
-| Storage | 10 GB | 20 GB |
-| CPU | 1 GHz | 2 GHz |
-| Display | 800×600 | 1024×768 |
+## 1. Understand the project status
 
-## Features
+The repository contains scripts for building Ubuntu chroots, desktop/server
+packages, system tools, and an experimental installer. The GitHub Actions
+workflow creates a filesystem image archive named `.iso`; it does not currently
+set up the bootloader/live-ISO structure needed to establish that the artifact
+is a bootable installer. No download should be described as a tested release
+until it has been boot-tested and reviewed.
 
-### Core Features
-- **Lightweight**: Optimized for 1GB RAM systems
-- **Fast Boot**: Under 30 seconds on modern hardware
-- **Ubuntu Compatible**: Full DEB package support
-- **Modern Desktop**: macOS-inspired XFCE interface
-- **App Store**: One-click software installation
-- **Security**: Firewall, AppArmor, and automatic updates
-- **Gaming Ready**: Steam, Lutris, and native Linux games
+The scripts also contain known insecure defaults, including the `piexed` /
+`piexed` account, passwordless sudo, desktop autologin, and enabled SSH. Read
+the [security review](SECURITY.md) before running them. Never use these images
+on a production host or a computer with important data.
 
-### Pre-installed Software
-- Firefox Web Browser
-- LibreOffice Suite
-- VLC Media Player
-- GIMP Image Editor
-- Shotwell Photo Manager
-- Thunderbird Email Client
-- VS Code (via App Store)
-- And more...
+## 2. Prepare a safe build environment
 
-## Installation
+Use a throwaway Ubuntu 22.04-or-newer amd64 virtual machine, not your personal
+workstation. A full desktop build can consume tens of gigabytes of disk space;
+the project specification's resource claims are unverified. Take a VM snapshot
+before beginning.
 
-### Creating Bootable USB
+1. Install Ubuntu in a disposable VM and update its package index:
 
-**Linux:**
-```bash
-sudo dd if=piexed-os-1.0.0.iso of=/dev/sdX bs=4M status=progress
+   ```sh
+   sudo apt update
+   ```
+
+2. Install the image-building tools:
+
+   ```sh
+   sudo apt install -y debootstrap squashfs-tools xorriso \
+     grub-pc-bin grub-efi-amd64-bin mtools rsync git make
+   ```
+
+3. Clone the repository and inspect its state:
+
+   ```sh
+   git clone https://github.com/DOMyLinc/piexed-os.git
+   cd piexed-os
+   git status --short --branch
+   ```
+
+4. Read [`../scripts/master-build.sh`](../scripts/master-build.sh),
+   [`../scripts/build-server.sh`](../scripts/build-server.sh), and
+   [the security review](SECURITY.md). These scripts run privileged commands
+   and install/configure system software. Do not proceed unless you understand
+   the effects and are working in the disposable VM.
+
+## 3. Review the build scripts
+
+The desktop master script currently assumes fixed `/workspace/piexed-os`
+directories and uses `sudo`, `debootstrap`, and chroot package installation.
+The Makefile's `build` target invokes it. Before building, check that the script
+paths match your environment; a successful command alone does not mean the
+result is bootable, safe, or suitable for installation.
+
+The server script is separate. Follow [the server edition notes](SERVER.md);
+do not expose its output to any network.
+
+## 4. Build and inspect an image
+
+From the disposable VM and repository root:
+
+```sh
+sudo make build
 ```
 
-**macOS:**
-```bash
-sudo dd if=piexed-os-1.0.0.iso of=/dev/rdiskN bs=4m
-```
+The script expects to write output beneath `/workspace/piexed-os/`. If that
+directory is absent, do not create or change system directories blindly: review
+the script and adjust the build environment deliberately. Inspect build logs
+and output files. Treat any generated `.iso` as an **unverified build artifact**,
+not an installer or release.
 
-**Windows:**
-Use Rufus or Etcher to flash the ISO.
+Before any release can be called installable, the project needs a reproducible
+bootable-image pipeline, a safe first-user setup (no shared default password),
+installer testing, checksums, and documented hardware/VM test results.
 
-### Installation Steps
+## 5. Test only in a disposable virtual machine
 
-1. Boot from USB drive
-2. Select "Install Piexed OS"
-3. Choose installation type:
-   - **Guided**: Automatic partitioning
-   - **Custom**: Manual partitioning
-   - **Encrypted**: LUKS encryption
-   - **LVM**: Logical Volume Management
-4. Follow the wizard
-5. Reboot when complete
+Do not flash an image to USB, select a physical disk, or run the included
+installer on real hardware. If an image is confirmed bootable by a maintainer,
+test it first in an isolated VM with:
 
-### Dual Boot
+1. A fresh snapshot and no shared folders or host credentials.
+2. No bridged network; use host-only networking only if required.
+3. A small disposable virtual disk with no data to preserve.
+4. A record of boot, login, network, update, and shutdown results.
+5. A rollback to the clean snapshot after testing.
 
-Piexed OS automatically detects Windows and other Linux installations. During installation, choose "Something else" to manually select partitions.
+The current repository does not yet document a safe, supported installation
+procedure. See [`../INSTALL.md`](../INSTALL.md) for the current status.
 
-## Post-Installation
+## 8. Get help and contribute
 
-### First Steps
+Open a bug report or documentation issue at
+[GitHub Issues](https://github.com/DOMyLinc/piexed-os/issues). Include the
+commit, command, environment, and sanitized logs; never include passwords,
+wallet seed phrases, private keys, or access tokens. Contributions should state
+what was actually tested and must not claim security or hardware support without
+reproducible evidence.
 
-1. **Connect to Network**: Click the network icon in the panel
-2. **Update System**: Run `sudo apt update && sudo apt upgrade`
-3. **Install Software**: Use the Piexed App Store
-
-### Default Login
-
-- **Username**: `piexed`
-- **Password**: `piexed` (change this!)
-- **Root**: `piexed` (change this!)
-
-## Desktop Environment
-
-### Top Panel
-- Left: Piẻxed Menu (click strawberry icon)
-- Center: Active window title
-- Right: System indicators (WiFi, Volume, Battery, Clock)
-
-### Dock
-- Application launcher at bottom
-- Running app indicators (dots below icons)
-- Magnification effect on hover
-- Right-click for options
-
-### Keyboard Shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| Super | Open Piẻxed Menu |
-| Alt+F2 | Quick launcher |
-| Ctrl+Alt+T | Terminal |
-| Ctrl+Alt+L | Lock screen |
-| PrtSc | Screenshot |
-
-## System Tools
-
-Access via Menu → System Tools:
-
-1. **System Information**: View hardware and software info
-2. **System Monitor**: Real-time CPU/memory monitoring
-3. **Disk Cleaner**: Clean caches and temporary files
-4. **System Update**: Update packages
-5. **Firewall**: Configure UFW firewall
-6. **User Management**: Add/remove users
-7. **Service Manager**: Start/stop system services
-8. **Hardware Info**: Detailed hardware information
-9. **Backup Tool**: Backup home and system
-
-## App Store
-
-The Piexed App Store provides easy software installation:
-
-1. Open Piexed Store from the dock
-2. Browse categories or search
-3. Click "Install" on any application
-4. Enter password when prompted
-5. Application installs automatically
-
-### Package Sources
-- **Ubuntu (APT)**: Main package repository
-- **Flatpak**: Sandboxed applications
-- **Snap**: Canonical packages
-
-## Performance Optimization
-
-### Memory Optimization
-- zram: Compressed RAM swap
-- earlyoom: Prevent out-of-memory crashes
-- preload: Preload frequently used apps
-
-### Boot Optimization
-- Plymouth splash screen
-- Parallel service startup
-- Optimized initramfs
-
-### Power Management
-- Battery indicator in panel
-- Power profiles for laptops
-- Screen brightness control
-
-## Security
-
-### Built-in Security
-- **UFW Firewall**: Easy firewall management
-- **AppArmor**: Application sandboxing
-- **Automatic Updates**: Security patches
-- **ClamAV**: Optional antivirus
-
-### Enabling Firewall
-```bash
-sudo ufw enable
-sudo ufw allow ssh
-sudo ufw allow http
-sudo ufw allow https
-```
-
-## Troubleshooting
-
-### System Slow
-```bash
-# Check memory
-free -h
-
-# Check CPU
-top
-
-# Clean caches
-sudo apt clean
-rm -rf ~/.cache/*
-```
-
-### Network Issues
-```bash
-# Restart NetworkManager
-sudo systemctl restart NetworkManager
-
-# Check WiFi
-nmcli device wifi list
-```
-
-### Can't Boot
-1. Press ESC during boot for GRUB menu
-2. Select "Recovery mode"
-3. Choose "root - Drop to root shell"
-4. Run: `update-grub && reboot`
-
-## Getting Help
-
-- **Documentation**: This document
-- **Community Forum**: community.piexed-os.org
-- **GitHub Issues**: github.com/piexed-os/issues
-- **IRC**: #piexed on Libera.Chat
-
-## Contributing
-
-We welcome contributions! Please see our GitHub repository for:
-- Bug reports
-- Feature requests
-- Pull requests
-- Documentation improvements
-
-## License
-
-Piẻxed OS is released under GPL-3.0 license. Individual components maintain their respective licenses.
-
-## Credits
-
-- **Base**: Ubuntu Linux
-- **Desktop**: XFCE
-- **Kernel**: Linux
-- **Logo**: Custom strawberry design
-
----
-
-**Piẻxed OS - Lightweight, Powerful, Professional**
-
-*Version 1.0.0 - Strawberry Fields*
+All editions and features are intended to remain free. Optional contributions
+do not buy features, licenses, support, or privileged access. See
+the [donation page](../preview/donation.html).

@@ -15,6 +15,7 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  BUILD_VERSION_INPUT: ${{ inputs.version }}
 
 jobs:
   build:
@@ -24,12 +25,16 @@ jobs:
       - name: Set version
         id: set_version
         run: |
-          VERSION="${{ github.event.inputs.version }}"
+          VERSION="${BUILD_VERSION_INPUT:-}"
           if [ -z "$VERSION" ]; then
             VERSION="${GITHUB_REF#refs/tags/v}"
             VERSION="${VERSION:-1.0.0}"
           fi
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "Invalid version: expected a numeric x.y.z version, optionally followed by a prerelease suffix." >&2
+            exit 1
+          fi
+          printf 'version=%s\n' "$VERSION" >> "$GITHUB_OUTPUT"
           echo "Building Piẻxed OS version: $VERSION"
 
       - name: Checkout code

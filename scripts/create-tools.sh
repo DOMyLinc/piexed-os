@@ -358,7 +358,7 @@ EOF
     echo "  piexed-mic       - Test microphone"
     echo "  piexed-security - Security center"
     echo "  piexed-privacy   - Privacy settings"
-    piexed-lowend         - Optimize RAM"
+    echo "  piexed-lowend   - Optimize RAM"
     echo "  pivis            - AI Assistant"
     echo "  piexed-devtools  - Dev tools"
     echo "  piexed-music    - Music studio"

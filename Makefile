@@ -1,7 +1,5 @@
 #===============================================================================
-# Piẻxed OS - MASTER BUILD SYSTEM
-# Version: 1.0.0 Professional Edition
-# Zero Bugs - All Features - Jarvis AI - 300+ Tools
+# Piẻxed OS - experimental build entry points
 #===============================================================================
 
 VERSION = 1.0.0
@@ -28,18 +26,14 @@ clean:
 
 ## upload - Upload to GitHub
 upload:
-	@echo "Upload to GitHub:"
-	@echo "1. Go to: https://github.com/new"
-	@echo "2. Create repo 'piexed-os'"
-	@echo "3. Upload files"
+	@echo "This project already exists at https://github.com/DOMyLinc/piexed-os"
+	@echo "See UPLOAD.md for the contribution and website publishing guide."
 
 ## test-oracle - Test instructions
 test-oracle:
-	@echo "=== Test in Oracle VM ==="
-	@echo "1. Create VM: Ubuntu 64-bit, 2GB RAM, 40GB"
-	@echo "2. Mount ISO from output/"
-	@echo "3. Install"
-	@echo "4. Login: piexed / piexed"
+	@echo "No verified bootable installer image is currently available."
+	@echo "Do not install generated images on a physical or production system."
+	@echo "Read docs/README.md and docs/SECURITY.md before testing in a disposable VM."
 
 ## info - Show info
 info:
@@ -49,11 +43,12 @@ info:
 ## help - Help
 help:
 	@echo ""
-	@echo "Piẻxed OS v$(VERSION) - Master Build"
+	@echo "Piẻxed OS experimental build"
 	@echo ""
-	@echo "make build        - Build ISO"
-	@echo "make clean       - Clean"
-	@echo "make test-oracle - Test in Oracle"
-	@echo "make info        - Show ISO"
+	@echo "make build       - Run experimental desktop build (requires review and root)"
+	@echo "make clean       - Remove local build output"
+	@echo "make test-oracle - Show current VM testing status"
+	@echo "make info        - List generated ISO artifacts"
 	@echo ""
-	@echo "After build, login: piexed / piexed"
+	@echo "Current artifacts are not verified bootable or safe to install."
+	@echo "Read docs/README.md and docs/SECURITY.md first."

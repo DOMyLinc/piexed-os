@@ -1,90 +1,66 @@
-<img src="https://raw.githubusercontent.com/piexed-os/piexed-os/main/branding/logo/piexed-logo-main.svg" width="150" align="right">
-
 # Piẻxed OS
 
-**Professional Linux OS - Zero Bugs - Jarvis AI - Maximum Security**
+Piẻxed OS is an early-stage Linux distribution project. The current build scripts
+target Ubuntu 22.04 (Jammy) on amd64; **this repository is not FreeBSD-based**.
+The source is public, but its generated images and installer have not yet been
+verified as safe or bootable. Do not install them on a production machine or
+device containing data you need.
 
-<p align="center">
+> **Security status:** prototype, not production-ready. Some existing build and
+> installer scripts set a known default password, configure passwordless sudo,
+> enable automatic login, and enable SSH. See [the security review](docs/SECURITY.md)
+> before running any script.
 
-[![Build](https://github.com/piexed-os/piexed-os/actions/workflows/build.yml/badge.svg)](https://github.com/piexed-os/piexed-os/actions)
-[![Version](https://img.shields.io/badge/Version-1.2.0-blue)](https://github.com/piexed-os/piexed-os/releases)
-[![License](https://img.shields.io/badge/License-GPL--3.0-green)](LICENSE)
+## What is in this repository
 
-</p>
+- Ubuntu-based desktop and server image build scripts
+- Experimental installer and system utility scripts
+- A small GTK package-store prototype
+- Static project pages in [`preview/`](preview/)
 
----
+These are project contents, not a guarantee that every listed feature works or
+is present in an ISO. The repository does not currently provide a verified,
+official install image. Check [releases](https://github.com/DOMyLinc/piexed-os/releases)
+for an explicitly published release; do not treat Actions artifacts as stable
+release downloads.
 
-## 🎯 For Who?
+## Documentation
 
-| 👨‍💻 Software Engineers | 🎯 Hackers | 🎵 Music Producers | 💻 Low-End PC |
-|------------------------|-------------|-------------------|----------------|
-| VS Code, Python, Docker | nmap, Metasploit | Ardour, Audacity | 1GB RAM works |
+- [Step-by-step project and build guide](docs/README.md)
+- [Security review, limitations, and safe testing](docs/SECURITY.md)
+- [Experimental server edition notes](docs/SERVER.md)
+- [Installation status and safety](INSTALL.md)
+- [Project specification (aspirational, not a feature guarantee)](SPEC.md)
 
----
+## Build scripts
 
-## ✨ Features
+The current build scripts use Ubuntu tooling (`debootstrap`, `squashfs-tools`,
+`xorriso`, and GRUB utilities) and require a disposable Ubuntu 22.04+ build
+environment with substantial disk space and root privileges. Review
+[`scripts/master-build.sh`](scripts/master-build.sh) and the security notes
+before execution. The current GitHub Actions workflow does not yet create a
+verified bootable installer ISO.
 
-- ✅ **Zero Bugs** - Fully tested
-- ✅ **Jarvis AI** - Voice assistant (Pivis)
-- ✅ **300+ Tools** - Hacking, security
-- ✅ **Maximum Security** - UFW Firewall, TOR, encryption
-- ✅ **Development** - VS Code, Python, Node.js, Java
-- ✅ **Music** - Ardour, Audacity, Hydrogen
-- ✅ **Local Server** - Apache, MySQL, PostgreSQL
-- ✅ **Privacy** - No data collection
+The server build script is [`scripts/build-server.sh`](scripts/build-server.sh).
+It is experimental and inherits the default-account and service-exposure risks
+described in the [server notes](docs/SERVER.md). Do not expose it to a network.
 
----
+## Security and reporting issues
 
-## 📦 Pre-installed
+Do not run installer or hardening scripts on a system you rely on without
+reviewing their effects first. Report reproducible problems through
+[GitHub Issues](https://github.com/DOMyLinc/piexed-os/issues). Do not send
+passwords, private keys, or other secrets in an issue.
 
-- VS Code, Atom, Vim
-- Firefox, Thunderbird
-- VLC, GIMP, OBS
-- LibreOffice
-- Apache, Nginx, MySQL
-- nmap, hashcat, Metasploit
+## Support the project
 
----
+All current and future editions are intended to remain free, with all features
+available to everyone. Donations are optional and do not purchase a license,
+unlock features, or promise support. The suggested one-time supporter amount is
+$10 USD, but you may choose any amount or nothing at all. See
+[donation options](preview/donation.html).
 
-## ⌨️ Commands
+## License
 
-```bash
-# System
-piexed-info      # System info
-piexed-clean    # Clean
-piexed-update   # Update
-piexed-drivers  # Check drivers
-
-# AI
-pivis           # Jarvis AI
-
-# Security  
-piexed-security # Security
-piexed-encrypt # Encrypt
-
-# Development
-piexed-devtools  # Dev tools
-
-# Music
-piexed-music    # Music studio
-```
-
----
-
-## 📥 Download
-
-**[Get ISO from GitHub Releases](https://github.com/DOMyLinc/piexed-os/actions/runs/24688857653/artifacts/6541404322)**
-
----
-
-## 💰 Support
-
-**Donate:** https://freewallet.org/id/8049e308/btc
-
-Bitcoin: `bc1qxy2kgdygjrsqtzq2n7yrfc0r8lgkzx6nv0kc3f3d`
-
----
-
-**Piẻxed OS - Professional. Secure. Private.**
-
-Built on Ubuntu LTS
+See [LICENSE](LICENSE). Third-party software included or referenced by the
+project remains subject to its own license.
